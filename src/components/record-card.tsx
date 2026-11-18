@@ -7,6 +7,7 @@ import { radius } from '@/theme/tokens'
 import { AmountText } from './amount-text'
 import { AppCard } from './app-card'
 import { AppText } from './app-text'
+import { Avatar } from './avatar'
 import { RecordDetailSheet } from './record-detail-sheet'
 import { visibleFields } from './record-field'
 import { RecordFieldValue } from './record-field-value'
@@ -33,6 +34,7 @@ export function RecordCard({
   details = [],
   actions,
   image,
+  avatar,
   onPress,
 }: RecordView) {
   const [open, setOpen] = useState(false)
@@ -58,6 +60,7 @@ export function RecordCard({
           />
         ) : null}
         <View className="flex-row items-start gap-3">
+          {avatar ? <Avatar source={title} imageUrl={avatar.imageUrl} /> : null}
           <View className="flex-1 gap-0.5">
             <AppText variant="body" numberOfLines={1} className="font-semibold">
               {title}

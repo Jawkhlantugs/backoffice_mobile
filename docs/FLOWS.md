@@ -222,6 +222,7 @@ API (string эсвэл number)
 | 5     | `core/navigation/menu-items.ts`  | `MOBILE_ROUTES` — вэбийн `path` → mobile route |
 | 6     | `core/navigation/menu-icons.ts`  | вэбийн lucide дүрсний нэр → mobile дүрс, өнгө |
 | 7     | `hooks/use-admin-menu.ts`        | drawer ба Цэс таб хоёрын нэг эх сурвалж |
+| 8     | `core/navigation/favorite-menu-store.ts` | Цэс табын "миний цэс" — `path`-ийн жагсаалт, AsyncStorage `favorite-menus` |
 
 - 🔴 **Баг дөрвүүлээ үргэлж жагсана** (`TEAMS` тогтмол), вэб яг ийм.
   `/admin/admin-menus/my`-аас цэс ирээгүй баг нь нуугдахгүй, "Эрх байхгүй"
@@ -237,6 +238,14 @@ API (string эсвэл number)
   нь ойлгомжтой (§1.7).
 - 🔴 Цэс хоосон бол юу ч харагдахгүй — "Эрх байхгүй". Эрхийг клиент талд
   таамаглахгүй.
+- **Цэс таб = "миний цэс"** (`screens/menu/`). Бүх цэс drawer-т; энэ таб
+  нь ажилтны өөрөө сонгосон виджетүүд. `+` → `AddMenuSheet` (нэр, "Баг ·
+  Бүлэг"-ээр хайна, дарахад нэмэх/хасах, хавтан нээлттэй үлдэнэ). Виджетийг
+  удаан дарахад засах горим (чичирнэ, булангийн × хасна) ба чирж эрэмбэлэх
+  (`sortable-menu-tile.tsx`, reanimated + gesture-handler, шинэ сан нэмээгүй);
+  хоосон хэсэгт эсвэл виджет дээр дарахад засах горим дуусна. Нэмж болох нь зөвхөн
+  утсан дээр нээгддэг мөр (`menuShortcuts`, бүх баг). Backend-д хадгалахгүй,
+  зөвхөн энэ утсанд; эрх нь хасагдсан цэс харуулахдаа шүүгдэнэ.
 
 ### Route guard — deep link-ээр ч тойрохгүй
 
@@ -514,6 +523,7 @@ Amount — coin бүр өөр тул `COIN_AMOUNT_CURRENCY` (ETH, 18 орон).
 | Админ (4) | `app/admin/{menu-groups,menus,roles,accounts}` | `admin-management/` | `GET /admin/admin-menu-groups/`, `/admin-menus/all`, `/admin-roles/{groups,permissions}`; `POST /users/admins/list` | нууц үг сэргээх, хандалт хаах/нээх — `isSuperAdmin` л, өөрийгөө хаахгүй |
 | FRC тайлан (6) | `app/reports/frc-*` | `frc-report/` | `{backoffice}/admin/reports/frc-*` (`sortDate`) | — (Excel вэб дээр) |
 | Reward hub (3) | `app/reward/{welcome-tasks,user-rewards,transactions}` | `reward-hub/` | `{rewardHub}/reward-hub/{rewards,user-rewards,transaction-tasks}/list` | — |
+| Social followers (3) | `app/followers/{facebook,instagram,telegram}` | `social-follower/` | `{rewardHub}/reward-hub/social-accounts/{list,status}`; `{security}/{facebook,instagram}-followers/upload` (multipart CSV, `expo-document-picker`) | FB/IG: төлөв PENDING/SUCCESS/REJECT (SUCCESS → button game оролдлого); CSV оруулах. Telegram зөвхөн харна. Хайлт нь зөвхөн providerUserId-ийн эхлэлээр (backend `BEGINS_WITH`) — имэйлээр хайх боломжгүй. Нэр/ID/имэйл хуулах товчтой (`RecordField.copyable`, `expo-clipboard`) |
 | Match engine (2) | `app/finance/match-{ihc,usdt}-mnt` | `match-engine/` | `{finance}/match-engine/{market}/list` (cursor, `pair`, вэбийн 6 шүүлтүүр + огноо) | — |
 | Convert limit | `app/finance/convert-limit` | `convert-limit/` | `GET {finance}/convert-limit/list` (`nextCursor`), `/{id}/{accept,reject,complete,reopen}` | вэбийн статусын дүрмээр; **x-idempotency-key** (вэб явуулдаг); эсрэг санал вэб дээр |
 | Хөрөнгө сэргээлт | `app/finance/asset-recovery` | `asset-recovery/` | `{finance}/asset-recovery/list`, `PUT /{id}/approve` | зөвшөөрөх — `user_claimed` үед л |
@@ -675,6 +685,27 @@ Amount — coin бүр өөр тул `COIN_AMOUNT_CURRENCY` (ETH, 18 орон).
 - Зөвхөн broadcast эсвэл гараар 1-20 имэйл (CSV оруулах боломжгүй) —
   `MOBILE_SCOPE_RESEARCH.md` §2.3-ийн зөвлөмж.
 - Цэсний зам: `/portal/mobile/push-notification` → `/notifications`.
+
+### Expo push — төхөөрөмжийн token, дарахад route (2026-11-13)
+
+| Алхам | Файл | Юу болно |
+| --- | --- | --- |
+| 1 | `hooks/use-device-push.ts` (`RootLayout`) | `signedIn` болмогц зөвшөөрөл асууж Expo push token авна |
+| 2 | `services/notifications/push-notification-service.ts` | `expo-notifications`-ыг dynamic import — модульгүй хуучин build унахгүй |
+| 3 | `core/notifications/push-store.ts` | Token ба дарсан мэдэгдлийн замыг **санах ойд** барина |
+| 4 | `screens/profile/push-token-card.tsx` | Профайл → "Push мэдэгдэл" — token-ыг хуулж гараар тест хийнэ |
+
+- Мэдэгдлийн `data.url` нь апп доторх зам (`/support/123`). Дарахад тийш очно;
+  гадаад URL, `//host`-ийг нээхгүй.
+- Түгжээтэй / нэвтрээгүй үед дарсан бол зам хадгалагдаж, `signedIn` болмогц
+  очно. Эрхгүй замыг `RouteGuard` хаана.
+- Token авмагц `POST {security}/push-token { token }`-оор backend-д хадгална
+  (`data/device-push/device-push-repository.ts`). Админ (эсвэл token) солигдох
+  бүрд нэг удаа; түгжээ тайлахад дахин явуулахгүй. Алдаа нь зөвхөн логт.
+- Профайлаас token-ыг хуулж `https://expo.dev/notifications`-оор гараар тест хийж болно.
+- Android-д Firebase `google-services.json` (`app.json` → `android.googleServicesFile`)
+  тохируулаагүй бол token гарахгүй (`failed`). iOS-д EAS push key хэрэгтэй.
+- Native модуль тул шинэ build (TestFlight / Play) шаардана.
 
 ### BuyNow / Convert retry (2-р шат)
 

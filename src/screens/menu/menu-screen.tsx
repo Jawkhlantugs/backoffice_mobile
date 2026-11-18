@@ -1,61 +1,63 @@
-import { useState } from 'react'
-import { SectionList, View } from 'react-native'
+import { useCallback, useState } from 'react'
+import { Pressable, View } from 'react-native'
+import { ScrollView } from 'react-native-gesture-handler'
+import { useFocusEffect, useRouter } from 'expo-router'
 
 import {
   AppHeader,
+  AppIcon,
+  AppText,
   EmptyState,
   Screen,
-  SearchInput,
-  SectionHeader,
   useTabBarInset,
 } from '@/components'
-import type { MenuEntry } from '@/core/navigation/menu-view'
+import { hapticPick } from '@/core/ui/haptics'
 import { useDrawerToggle } from '@/core/navigation/use-drawer-toggle'
-import { useAdminMenu } from '@/hooks/use-admin-menu'
+import { useFavoriteMenus } from '@/hooks/use-admin-menu'
 import { messages } from '@/lib/messages'
-import { spacing } from '@/theme/tokens'
+import { iconSize, spacing } from '@/theme/tokens'
 
-import { TeamSwitcher } from '@/screens/shell/team-switcher'
+import { AddMenuSheet } from './add-menu-sheet'
+import { SortableMenuGrid } from './sortable-menu-grid'
 
-import { MenuModuleRow } from './menu-module-row'
-
-/**
- * Дэд цэстэй мөрийг вэбийн sidebar шиг задална: эцэг мөр зөвхөн гарчиг бол
- * хүүхдүүд нь "Эцэг · Хүүхэд" гэсэн тусдаа мөр болно.
- */
-function flatten(entries: MenuEntry[]): MenuEntry[] {
-  return entries.flatMap((entry) =>
-    entry.children.length === 0
-      ? [entry]
-      : entry.children.map((child) => ({
-          ...child,
-          label: `${entry.label} · ${child.label}`,
-          icon: child.icon === 'folder' ? entry.icon : child.icon,
-        })),
-  )
-}
+const text = messages.favoriteMenus
 
 /**
- * Бүх модулийн хайлттай жагсаалт. Drawer нь хурдан үсрэхэд, энэ таб нь
- * хайх, ямар модуль утсан дээр бэлэн болохыг харахад зориулагдсан.
+ * "Миний цэс" — ажилтан байнга ашигладаг цэсээ өөрөө сонгож, чирж эрэмбэлнэ.
+ * Бүх цэс drawer-т хэвээр; энэ таб нь хурдан нээх товчлол. Сонголт зөвхөн утсанд.
  */
 export function MenuScreen() {
+  const router = useRouter()
   const tabBarInset = useTabBarInset()
   const openDrawer = useDrawerToggle()
-  const [query, setQuery] = useState('')
-  const menu = useAdminMenu(query)
+  const menus = useFavoriteMenus()
+  const [adding, setAdding] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [dragging, setDragging] = useState(false)
 
-  const sections = menu.groups.map((group) => ({
-    title: group.title,
-    data: flatten(group.entries),
-  }))
+  const hasFavorites = menus.favorites.length > 0
+  const isEditing = editing && hasFavorites
+  const stopEditing = () => setEditing(false)
+
+  // Өөр таб руу шилжээд буцахад засах горим үлдэхгүй.
+  useFocusEffect(useCallback(() => () => setEditing(false), []))
+
+  function openAdd() {
+    setEditing(false)
+    setAdding(true)
+  }
 
   return (
     <Screen edges={['top']} padded={false}>
-      <View className="gap-3 px-4">
+      <View
+        className="gap-1 px-4 pb-2"
+        onTouchEnd={isEditing ? stopEditing : undefined}
+      >
         <AppHeader
           title={messages.tabs.menu}
-          subtitle={`${menu.ready}/${menu.total} ${messages.nav.ready}`}
+          subtitle={
+            hasFavorites ? `${menus.favorites.length} ${text.count}` : undefined
+          }
           leading={
             openDrawer
               ? {
@@ -65,53 +67,76 @@ export function MenuScreen() {
                 }
               : undefined
           }
+          actions={[{ icon: 'add', label: text.add, onPress: openAdd }]}
         />
-
-        <TeamSwitcher
-          teams={menu.teams}
-          activeTeam={menu.activeTeam}
-          onSelect={menu.selectTeam}
-        />
-
-        <SearchInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder={messages.nav.searchMenu}
-        />
+        {hasFavorites ? (
+          <View className="flex-row items-center gap-1.5">
+            <AppIcon
+              name={isEditing ? 'info' : 'sort'}
+              size={iconSize.xs}
+              tone="muted"
+            />
+            <AppText variant="caption">
+              {isEditing ? text.editHint : text.hint}
+            </AppText>
+          </View>
+        ) : null}
       </View>
 
-      <SectionList
-        sections={sections}
-        keyExtractor={(item) => item.id}
+      <ScrollView
+        scrollEnabled={!dragging}
         contentContainerStyle={{
-          padding: spacing.lg,
+          flexGrow: 1,
+          // Виджет бүр `p-1.5` — нийлээд дэлгэцийн ирмэгээс 16pt.
+          padding: spacing.md - spacing.xs / 2,
           paddingBottom: tabBarInset,
         }}
-        stickySectionHeadersEnabled={false}
-        keyboardShouldPersistTaps="handled"
-        renderSectionHeader={({ section }) => (
-          <SectionHeader title={section.title} className="pb-2 pt-4" />
-        )}
-        renderItem={({ item, index, section }) => (
-          <MenuModuleRow
-            entry={item}
-            first={index === 0}
-            last={index === section.data.length - 1}
-          />
-        )}
-        ListEmptyComponent={
-          <EmptyState
-            icon={query.length > 0 ? 'search' : 'lock'}
-            title={
-              query.length > 0 ? messages.nav.noResults : messages.nav.noAccess
-            }
-            description={
-              query.length > 0
-                ? messages.nav.noResultsHint
-                : messages.nav.noAccessHint
-            }
-          />
+      >
+        {/* Засах горимд хоосон хэсэгт дарахад дуусна (iOS нүүр дэлгэц шиг). */}
+        <Pressable
+          accessible={false}
+          disabled={!isEditing}
+          onPress={stopEditing}
+          className="flex-1"
+        >
+          {hasFavorites ? (
+            <SortableMenuGrid
+              items={menus.favorites}
+              editing={isEditing}
+              onOpen={(item) =>
+                isEditing ? stopEditing() : router.push(item.route)
+              }
+              onLift={() => {
+                hapticPick()
+                setDragging(true)
+                setEditing(true)
+              }}
+              onDragEnd={(paths) => {
+                setDragging(false)
+                menus.reorder(paths)
+              }}
+              onRemove={menus.remove}
+              onAdd={openAdd}
+            />
+          ) : (
+            <EmptyState
+              icon="modules"
+              title={text.emptyTitle}
+              description={text.emptyHint}
+              action={{ label: text.add, onPress: openAdd }}
+            />
+          )}
+        </Pressable>
+      </ScrollView>
+
+      <AddMenuSheet
+        visible={adding}
+        shortcuts={menus.shortcuts}
+        isFavorite={menus.isFavorite}
+        onToggle={(path) =>
+          menus.isFavorite(path) ? menus.remove(path) : menus.add(path)
         }
+        onClose={() => setAdding(false)}
       />
     </Screen>
   )

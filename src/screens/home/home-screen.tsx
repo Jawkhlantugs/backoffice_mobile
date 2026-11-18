@@ -162,7 +162,8 @@ export function HomeScreen() {
             <QuickAction
               label={messages.home.allModules}
               icon="modules"
-              onPress={() => router.push('/menu')}
+              // Цэс таб нь "миний цэс" болсон — бүх модуль drawer-т.
+              onPress={openDrawer ?? (() => router.push('/menu'))}
             />
             <QuickAction
               label={messages.profile.title}

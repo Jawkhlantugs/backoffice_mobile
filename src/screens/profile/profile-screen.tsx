@@ -26,6 +26,8 @@ import { messages, useLanguageStore, type Language } from '@/lib/messages'
 import { iconSize } from '@/theme/tokens'
 import { useThemeStore, type ThemePreference } from '@/theme/theme-preference'
 
+import { PushTokenCard } from './push-token-card'
+
 export function ProfileScreen() {
   const tabBarInset = useTabBarInset()
   const openDrawer = useDrawerToggle()
@@ -155,6 +157,11 @@ export function ProfileScreen() {
               {messages.profile.dataHint}
             </AppText>
           </AppCard>
+        </View>
+
+        <View className="gap-3">
+          <SectionHeader title={messages.push.title} />
+          <PushTokenCard />
         </View>
 
         <AppButton

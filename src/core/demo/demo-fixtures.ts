@@ -91,13 +91,7 @@ function menus() {
     menus: [
       item(LEAVE_MENU_PATH, 'Leave Requests', 'office', 'g-office', 1),
       item('/office/tasks', 'Tasks', 'office', 'g-office', 2),
-      item(
-        '/office/weekly-task',
-        'Weekly Reports',
-        'office',
-        'g-office',
-        3,
-      ),
+      item('/office/weekly-task', 'Weekly Reports', 'office', 'g-office', 3),
       item(
         SUPPORT_TICKETS_MENU_PATH,
         'Support ticket',
@@ -227,8 +221,18 @@ function tasks(email: string): CompanyTaskDto[] {
       created_at: iso(-4),
       updated_at: iso(-1),
       items: [
-        { id: 'item-1', title: 'Download statements', isDone: true, position: 0 },
-        { id: 'item-2', title: 'Note discrepancies', isDone: false, position: 1 },
+        {
+          id: 'item-1',
+          title: 'Download statements',
+          isDone: true,
+          position: 0,
+        },
+        {
+          id: 'item-2',
+          title: 'Note discrepancies',
+          isDone: false,
+          position: 1,
+        },
         { id: 'item-3', title: 'Send to finance', isDone: false, position: 2 },
       ],
       comments: [
@@ -450,11 +454,29 @@ function conversations(): Record<string, TicketMessageDto[]> {
       ),
     ],
     'ticket-3': [
-      msg('m-4', 'ticket-3', '<p>Should I upload the photo again?</p>', 'user', -2),
+      msg(
+        'm-4',
+        'ticket-3',
+        '<p>Should I upload the photo again?</p>',
+        'user',
+        -2,
+      ),
     ],
     'ticket-4': [
-      msg('m-5', 'ticket-4', '<p>I am not receiving the email.</p>', 'user', -5),
-      msg('m-6', 'ticket-4', '<p>Please check your spam folder.</p>', 'support', -5),
+      msg(
+        'm-5',
+        'ticket-4',
+        '<p>I am not receiving the email.</p>',
+        'user',
+        -5,
+      ),
+      msg(
+        'm-6',
+        'ticket-4',
+        '<p>Please check your spam folder.</p>',
+        'support',
+        -5,
+      ),
     ],
   }
 }

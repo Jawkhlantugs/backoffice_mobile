@@ -60,7 +60,5 @@ export function canOpenRoute(
   if (PUBLIC_ROUTES.has(path)) return true
   if (DEV_ONLY_ROUTES.has(path)) return options.allowDevRoutes
 
-  return grantingMenuPaths(path).some((menuPath) =>
-    hasMenuPath(tree, menuPath),
-  )
+  return grantingMenuPaths(path).some((menuPath) => hasMenuPath(tree, menuPath))
 }

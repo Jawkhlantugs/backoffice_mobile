@@ -43,6 +43,9 @@ const BY_LUCIDE: Record<string, AppIconName> = {
   Calendar: 'leave',
   CalendarDays: 'leave',
   Clock: 'clock',
+  UserPlus: 'userPlus',
+  ScanFace: 'biometric',
+  ScanEye: 'scanEye',
 }
 
 /** Дүрс ирээгүй мөрийг замын эхний хэсгээр нь таана. */

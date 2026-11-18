@@ -1,6 +1,11 @@
 import { toMenuTree } from '@/data/auth/admin-menu-dto'
 
-import { buildMenu, countByTeam, hasMenuPath } from '../menu-view'
+import {
+  buildMenu,
+  countByTeam,
+  hasMenuPath,
+  menuShortcuts,
+} from '../menu-view'
 
 const payload = {
   groups: [
@@ -27,7 +32,13 @@ const payload = {
       groupId: 'g2',
       order: 1,
     },
-    { id: 'm3', name: 'Dashboard', icon: 'LayoutDashboard', path: '/', order: 1 },
+    {
+      id: 'm3',
+      name: 'Dashboard',
+      icon: 'LayoutDashboard',
+      path: '/',
+      order: 1,
+    },
   ],
 }
 
@@ -110,5 +121,18 @@ describe('hasMenuPath', () => {
     expect(hasMenuPath(tree, '/support/tickets')).toBe(true)
     expect(hasMenuPath(tree, '/office/leave-request')).toBe(true)
     expect(hasMenuPath(tree, '/bank/deposit')).toBe(false)
+  })
+})
+
+describe('menuShortcuts', () => {
+  it('бүх багийн зөвхөн утсан дээр нээгдэх цэсийг "Баг · Бүлэг"-тэй буцаана', () => {
+    const shortcuts = menuShortcuts(toMenuTree(payload), 'Бусад')
+
+    expect(shortcuts.map((item) => item.path)).toEqual([
+      '/',
+      '/office/leave-request',
+    ])
+    expect(shortcuts[0]?.group).toBe('Portal · Бусад')
+    expect(shortcuts[1]?.group).toBe('Office · Office')
   })
 })

@@ -17,6 +17,10 @@ export type RecordView = {
    */
   tableTitle?: string
   subtitle?: string
+  /** Хүснэгтийн sticky нүдэнд хуулах товч — нэрийг өөр газар хайхад. */
+  titleCopyable?: boolean
+  /** `false` бол гарчгийн багана зүүн талд наалдахгүй, бусадтай хамт гүйнэ. */
+  pinTitle?: boolean
   status?: { label: string; tone: StatusTone }
   amount?: AmountField
   /** Картан дээр харагдах гол талбарууд (4 хүртэл). Хүснэгтэд эхний баганууд. */
@@ -30,6 +34,8 @@ export type RecordView = {
    */
   columns?: readonly string[]
   actions?: RecordAction[]
+  /** Гарчгийн өмнөх дугуй зураг (FB профайл). `imageUrl`-гүй бол гарчгийн үсэг. */
+  avatar?: { imageUrl?: string }
   /** Картын дээд хэсэгт харагдах зураг (banner гэх мэт). */
   image?: string
   /** Өгвөл дэлгэрэнгүй хавтангийн оронд үүнийг дуудна — засах дэлгэц рүү. */

@@ -1,7 +1,10 @@
 import { formatAmountField } from '@/core/money/format'
 import { cn } from '@/lib/cn'
 
+import { View } from 'react-native'
+
 import { AppText, type AppTextProps } from './app-text'
+import { CopyButton } from './copy-button'
 import type { RecordField } from './record-field'
 import { StatusPill, TONE_TEXT } from './status-pill'
 
@@ -18,14 +21,26 @@ export function RecordFieldValue({
     ? formatAmountField(field.amount)
     : String(field.value)
 
-  return (
+  const value = (
     <AppText
       selectable
       numeric={field.amount !== undefined}
-      className={cn(className, field.tone && TONE_TEXT[field.tone])}
+      className={cn(
+        className,
+        field.tone && TONE_TEXT[field.tone],
+        field.copyable && 'shrink',
+      )}
       {...rest}
     >
       {text}
     </AppText>
+  )
+  if (!field.copyable) return value
+
+  return (
+    <View className="flex-row items-center gap-1">
+      {value}
+      <CopyButton value={text} />
+    </View>
   )
 }

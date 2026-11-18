@@ -2,6 +2,8 @@ import { memo } from 'react'
 import { Animated, Pressable, View } from 'react-native'
 
 import { AppText } from './app-text'
+import { Avatar } from './avatar'
+import { CopyButton } from './copy-button'
 import { DataTableCell } from './data-table-cell'
 import { DataTableStickyCell } from './data-table-sticky-cell'
 import type { TableColumn, TableRow } from './record-table'
@@ -51,13 +53,26 @@ export const DataTableRow = memo(function DataTableRow({
           width={sticky.width}
           className="bg-card"
         >
-          <AppText
-            variant="caption"
-            numberOfLines={1}
-            className="font-semibold text-foreground"
-          >
-            {row.view.tableTitle ?? row.view.title}
-          </AppText>
+          <View className="flex-row items-center gap-1">
+            {row.view.avatar ? (
+              <Avatar
+                source={row.view.title}
+                imageUrl={row.view.avatar.imageUrl}
+                size="sm"
+                className="mr-1"
+              />
+            ) : null}
+            <AppText
+              variant="caption"
+              numberOfLines={1}
+              className="shrink font-semibold text-foreground"
+            >
+              {row.view.tableTitle ?? row.view.title}
+            </AppText>
+            {row.view.titleCopyable ? (
+              <CopyButton value={row.view.tableTitle ?? row.view.title} />
+            ) : null}
+          </View>
           {row.view.subtitle ? (
             <AppText variant="tiny" numberOfLines={1}>
               {row.view.subtitle}

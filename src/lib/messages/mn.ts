@@ -17,6 +17,9 @@ export const mn = {
     configError: 'Тохиргооны алдаа',
     active: 'Идэвхтэй',
     inactive: 'Идэвхгүй',
+    copy: 'Хуулах',
+    copied: 'Хууллаа',
+    copyFailed: 'Хуулж чадсангүй. Аппыг дахин build хийнэ үү.',
   },
   /** Жагсаалтын карт ⇄ хүснэгт харагдац (`DataTable`). */
   table: {
@@ -106,6 +109,21 @@ export const mn = {
       futures: 'Фьючерс удирдлага',
     },
   },
+  /** Цэс таб — хэрэглэгчийн өөрөө сонгосон цэс (зөвхөн энэ утсанд). */
+  favoriteMenus: {
+    count: 'цэс',
+    add: 'Цэс нэмэх',
+    remove: 'Хасах',
+    added: 'Нэмсэн',
+    emptyTitle: 'Цэс нэмээгүй байна',
+    emptyHint:
+      'Байнга ашигладаг цэсээ баруун дээд талын + товчоор нэмээрэй. Зөвхөн энэ утсанд хадгалагдана.',
+    searchPlaceholder: 'Цэсний нэрээр хайх',
+    hint: 'Удаан дарж засна, чирж байрыг нь солино',
+    editHint: 'Хоосон хэсэгт дарж дуусгана',
+    addTile: 'Нэмэх',
+    noShortcuts: 'Утсан дээр нээгдэх цэс танд алга',
+  },
   theme: {
     title: 'Харагдац',
     system: 'Систем',
@@ -131,6 +149,15 @@ export const mn = {
     signOutTitle: 'Системээс гарах уу?',
     signOutDescription:
       'Дахин нэвтрэхэд имэйл, нууц үг, баталгаажуулах код шаардана.',
+  },
+  push: {
+    title: 'Push мэдэгдэл',
+    channelName: 'Ерөнхий',
+    loading: 'Token авч байна…',
+    denied:
+      'Мэдэгдлийн зөвшөөрөл олгоогүй байна. Утасны тохиргооноос асаана уу.',
+    unsupported: 'Энэ төхөөрөмж дээр push token авах боломжгүй (симулятор)',
+    failed: 'Push token авч чадсангүй. Аппыг дахин нээнэ үү.',
   },
   signIn: {
     title: 'X-Meta Backoffice',
@@ -445,6 +472,8 @@ export const mn = {
     remove: 'хасах',
     imagePickerMissing:
       'Зураг сонгох модуль суугаагүй байна. Аппыг дахин build хийнэ үү.',
+    documentPickerMissing:
+      'Файл сонгох модуль суугаагүй байна. Аппыг дахин build хийнэ үү.',
     date: {
       pick: 'Огноо сонгох',
       yesterday: 'Өчигдөр',
@@ -1729,6 +1758,40 @@ export const mn = {
       Convert: 'Convert',
       BuyNow: 'Buy Now',
       Spot: 'Спот',
+    },
+  },
+  /** Вэбийн `portal/social-followers` — сошиал холбосон данс. */
+  socialFollowers: {
+    facebook: { title: 'Facebook accounts', subtitle: 'FACEBOOK follow' },
+    instagram: { title: 'Instagram accounts', subtitle: 'INSTAGRAM follow' },
+    telegram: { title: 'Telegram accounts', subtitle: 'TELEGRAM join' },
+    searchPlaceholder: 'Provider user ID-аар хайх',
+    upload: 'CSV оруулах',
+    uploading: 'CSV илгээж байна…',
+    uploadCompleted: 'CSV оруулж, follower-уудыг хадгаллаа',
+    uploadQueued: 'CSV дараалалд орлоо. Боловсруулсны дараа харагдана.',
+    statusTitle: 'Төлөв өөрчлөх',
+    successHint:
+      'SUCCESS болгоход хэрэглэгчид button game-ийн оролдлого нэг удаа олгоно.',
+    setStatus: {
+      PENDING: 'Pending болгох',
+      SUCCESS: 'Success болгох',
+      REJECT: 'Reject болгох',
+    },
+    statuses: {
+      PENDING: 'Pending',
+      SUCCESS: 'Success',
+      REJECT: 'Reject',
+    },
+    fields: {
+      userId: 'User ID',
+      user: 'Хэрэглэгч',
+      name: 'Нэр',
+      handle: 'Handle',
+      username: 'Username',
+      providerUserId: 'Provider user ID',
+      email: 'Имэйл',
+      updatedAt: 'Шинэчилсэн',
     },
   },
   errors: {

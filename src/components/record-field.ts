@@ -16,6 +16,8 @@ export type RecordField = {
    * бол pill-гүй өнгөт текст (вэбийн ногоон кредит, улаан дебит).
    */
   tone?: StatusTone
+  /** Утгын хажууд хуулах товч — ID, нэрийг өөр газар хайхад. */
+  copyable?: boolean
 }
 
 export function visibleFields(fields: readonly RecordField[]): RecordField[] {

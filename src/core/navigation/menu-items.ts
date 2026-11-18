@@ -144,6 +144,11 @@ export const MOBILE_ROUTES: Record<string, Href> = {
   '/portal/reward-hub/users-task': '/reward/user-rewards',
   '/portal/reward-transaction': '/reward/transactions',
 
+  // Social followers — вэбийн `portal/*-followers` route.
+  '/portal/facebook-followers': '/followers/facebook',
+  '/portal/instagram-followers': '/followers/instagram',
+  '/portal/telegram-followers': '/followers/telegram',
+
   // Бусад portal.
   '/portal/order-mnt/match-ihc-mnt': '/finance/match-ihc-mnt',
   '/portal/order-mnt/match-usdt-mnt': '/finance/match-usdt-mnt',

@@ -4,7 +4,7 @@ import type { AdminMenuNode, AdminMenuTree } from '@/data/auth/admin-menu-dto'
 import type { AppIconName } from '@/components/app-icon'
 
 import { iconForMenu } from './menu-icons'
-import { routeForMenu } from './menu-items'
+import { routeForMenu, teamInfo } from './menu-items'
 
 export type MenuEntry = {
   id: string
@@ -105,13 +105,75 @@ export function buildMenu(
     ungrouped.length > 0
       ? [
           ...grouped,
-          { id: 'ungrouped', title: options.ungroupedTitle, entries: ungrouped },
+          {
+            id: 'ungrouped',
+            title: options.ungroupedTitle,
+            entries: ungrouped,
+          },
         ]
       : grouped
 
   const counts = countEntries(groups.flatMap((group) => group.entries))
 
   return { groups, total: counts.total, ready: counts.ready }
+}
+
+/** Утсан дээр нээгддэг нэг цэс — "миний цэс"-д нэмэх, хайх нэгж. */
+export type MenuShortcut = {
+  path: string
+  label: string
+  /** Дэд цэс бол эцэг мөрийн нэр ("Followers"). */
+  parent?: string
+  /** "Баг · Бүлэг" — ижил нэртэй цэсийг ялгахад. */
+  group: string
+  route: Href
+  icon: AppIconName
+}
+
+/**
+ * Дэд цэстэй мөрийг вэбийн sidebar шиг задална: эцэг мөр зөвхөн гарчиг,
+ * хүүхэд бүр тусдаа товчлол болж эцгийн нэрийг `parent`-д авна.
+ */
+function leaves(
+  entries: MenuEntry[],
+): { entry: MenuEntry; parent?: MenuEntry }[] {
+  return entries.flatMap((entry) =>
+    entry.children.length === 0
+      ? [{ entry }]
+      : entry.children.map((child) => ({ entry: child, parent: entry })),
+  )
+}
+
+/**
+ * Бүх багийн, утсан дээр бэлэн цэс — sidebar-ын дарааллаар. Вэб дээр л
+ * байгаа мөр орохгүй: нэмсэн ч нээгдэхгүй (§1.7).
+ */
+export function menuShortcuts(
+  tree: AdminMenuTree,
+  ungroupedTitle: string,
+): MenuShortcut[] {
+  const teams = [...new Set(tree.items.map((item) => item.team))]
+  const seen = new Set<string>()
+
+  return teams.flatMap((team) =>
+    buildMenu(tree, team, { ungroupedTitle }).groups.flatMap((group) =>
+      leaves(group.entries).flatMap(({ entry, parent }) => {
+        if (!entry.path || entry.route === null || seen.has(entry.path))
+          return []
+        seen.add(entry.path)
+        return [
+          {
+            path: entry.path,
+            label: entry.label,
+            parent: parent?.label,
+            group: `${teamInfo(team).name} · ${group.title}`,
+            route: entry.route,
+            icon: entry.icon === 'folder' && parent ? parent.icon : entry.icon,
+          },
+        ]
+      }),
+    ),
+  )
 }
 
 /** Баг тус бүрт хэдэн цэс байгаа — багийн сонгогч дээр харуулна. */
@@ -128,9 +190,7 @@ export function countByTeam(tree: AdminMenuTree): Record<string, number> {
 /** Тухайн зам админы цэсэнд байгаа эсэх — эрхгүй бол дэлгэц үзүүлэхгүй. */
 export function hasMenuPath(tree: AdminMenuTree, path: string): boolean {
   function search(nodes: AdminMenuNode[]): boolean {
-    return nodes.some(
-      (node) => node.path === path || search(node.children),
-    )
+    return nodes.some((node) => node.path === path || search(node.children))
   }
 
   return search(tree.items)

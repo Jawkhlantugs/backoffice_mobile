@@ -36,7 +36,15 @@ const DEFAULT_COLOR: Record<Variant, string> = {
 }
 
 /** Хэмжээний токен биш `text-*` = өнгө. */
-const SIZE_TOKENS = new Set(['display', 'heading', 'title', 'body', 'body-lg', 'caption', 'tiny'])
+const SIZE_TOKENS = new Set([
+  'display',
+  'heading',
+  'title',
+  'body',
+  'body-lg',
+  'caption',
+  'tiny',
+])
 const ALIGN = new Set(['left', 'center', 'right', 'justify'])
 
 /**
@@ -46,7 +54,11 @@ const ALIGN = new Set(['left', 'center', 'right', 'justify'])
 function hasColor(className: string | undefined): boolean {
   return (className ?? '').split(/\s+/).some((token) => {
     const match = /^text-(.+)$/.exec(token)
-    return match !== null && !SIZE_TOKENS.has(match[1] ?? '') && !ALIGN.has(match[1] ?? '')
+    return (
+      match !== null &&
+      !SIZE_TOKENS.has(match[1] ?? '') &&
+      !ALIGN.has(match[1] ?? '')
+    )
   })
 }
 
@@ -68,7 +80,11 @@ export function AppText({
 }: AppTextProps) {
   return (
     <Text
-      className={cn(VARIANTS[variant], !hasColor(className) && DEFAULT_COLOR[variant], className)}
+      className={cn(
+        VARIANTS[variant],
+        !hasColor(className) && DEFAULT_COLOR[variant],
+        className,
+      )}
       style={[numeric && { fontVariant: ['tabular-nums'] }, style]}
       {...rest}
     />

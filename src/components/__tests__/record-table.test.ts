@@ -99,6 +99,24 @@ describe('buildRecordTable', () => {
     const { columns } = buildRecordTable([row('a', {})], LABELS)
     expect(columns.map((column) => column.key)).toEqual(['title'])
   })
+
+  it('pinTitle: false бол гарчиг наалдахгүй ч эхэнд үлдэнэ', () => {
+    const { columns } = buildRecordTable(
+      [
+        row('a', {
+          pinTitle: false,
+          fields: [{ label: 'Email', value: 'a@x.mn' }],
+          columns: ['Email'],
+        }),
+      ],
+      LABELS,
+    )
+    expect(columns.map((column) => column.key)).toEqual([
+      'title',
+      'field:Email',
+    ])
+    expect(columns.some((column) => column.sticky)).toBe(false)
+  })
 })
 
 describe('sortTableRows', () => {

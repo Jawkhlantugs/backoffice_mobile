@@ -2,7 +2,7 @@
   "expo": {
     "name": "X-Meta Admin",
     "slug": "x-meta-backoffice",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "xmetaadmin",
@@ -57,7 +57,8 @@
           "cameraPermission": false,
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-notifications"
     ],
     "experiments": {
       "typedRoutes": true,

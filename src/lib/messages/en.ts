@@ -19,6 +19,9 @@ export const en: Messages = {
     configError: 'Configuration error',
     active: 'Active',
     inactive: 'Inactive',
+    copy: 'Copy',
+    copied: 'Copied',
+    copyFailed: 'Could not copy. Please rebuild the app.',
   },
   /** List card ⇄ table view (`DataTable`). */
   table: {
@@ -103,6 +106,21 @@ export const en: Messages = {
       futures: 'Futures management',
     },
   },
+  /** Menu tab — the admin's own picked menus (this device only). */
+  favoriteMenus: {
+    count: 'menus',
+    add: 'Add menu',
+    remove: 'Remove',
+    added: 'Added',
+    emptyTitle: 'No menus added yet',
+    emptyHint:
+      'Add the menus you use most with the + button at the top right. They are saved on this device only.',
+    searchPlaceholder: 'Search menus by name',
+    hint: 'Long-press to edit, drag to rearrange',
+    editHint: 'Tap anywhere to finish',
+    addTile: 'Add',
+    noShortcuts: 'No menus are available on mobile for you',
+  },
   theme: {
     title: 'Appearance',
     system: 'System',
@@ -128,6 +146,14 @@ export const en: Messages = {
     signOutTitle: 'Sign out?',
     signOutDescription:
       "You'll need your email, password and verification code to sign in again.",
+  },
+  push: {
+    title: 'Push notifications',
+    channelName: 'General',
+    loading: 'Getting token…',
+    denied: 'Notifications are not allowed. Turn them on in phone settings.',
+    unsupported: 'Push tokens are not available on this device (simulator)',
+    failed: 'Could not get a push token. Reopen the app.',
   },
   signIn: {
     title: 'X-Meta Backoffice',
@@ -437,6 +463,8 @@ export const en: Messages = {
     remove: 'remove',
     imagePickerMissing:
       'The image picker module is not installed. Please rebuild the app.',
+    documentPickerMissing:
+      'The file picker module is not installed. Please rebuild the app.',
     date: {
       pick: 'Pick a date',
       yesterday: 'Yesterday',
@@ -1726,6 +1754,39 @@ export const en: Messages = {
       Convert: 'Convert',
       BuyNow: 'Buy Now',
       Spot: 'Spot',
+    },
+  },
+  /** Web `portal/social-followers` — connected social accounts. */
+  socialFollowers: {
+    facebook: { title: 'Facebook accounts', subtitle: 'FACEBOOK follow' },
+    instagram: { title: 'Instagram accounts', subtitle: 'INSTAGRAM follow' },
+    telegram: { title: 'Telegram accounts', subtitle: 'TELEGRAM join' },
+    searchPlaceholder: 'Search provider user id...',
+    upload: 'Upload CSV',
+    uploading: 'Uploading CSV…',
+    uploadCompleted: 'CSV uploaded and followers saved',
+    uploadQueued: 'CSV queued. Followers will appear after processing.',
+    statusTitle: 'Change status',
+    successHint: 'Setting SUCCESS awards the user one button-game attempt.',
+    setStatus: {
+      PENDING: 'Set Pending',
+      SUCCESS: 'Set Success',
+      REJECT: 'Set Reject',
+    },
+    statuses: {
+      PENDING: 'Pending',
+      SUCCESS: 'Success',
+      REJECT: 'Reject',
+    },
+    fields: {
+      userId: 'User ID',
+      user: 'User',
+      name: 'Name',
+      handle: 'Handle',
+      username: 'Username',
+      providerUserId: 'Provider user ID',
+      email: 'Email',
+      updatedAt: 'Updated',
     },
   },
   errors: {

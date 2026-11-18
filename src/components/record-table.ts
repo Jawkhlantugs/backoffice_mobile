@@ -6,7 +6,12 @@ import type { RecordView } from './record-view'
 import type { StatusTone } from './status-pill'
 
 export type TableCell =
-  | { kind: 'text'; text: string }
+  | {
+      kind: 'text'
+      text: string
+      copyable?: boolean
+      avatar?: RecordView['avatar']
+    }
   | { kind: 'amount'; amount: AmountField; tone?: StatusTone }
   | { kind: 'status'; label: string; tone: StatusTone }
 
@@ -35,6 +40,10 @@ const AMOUNT_COLUMN = 'amount'
 const CHAR_WIDTH = 7
 /** Нүдний хоёр талын зай + эрэмбийн дүрс. */
 const CELL_CHROME = 40
+/** Хуулах товчны өргөн (`IconButton` sm). */
+const COPY_CHROME = 40
+/** Жижиг avatar + зай. */
+const AVATAR_CHROME = 40
 /** Pill-ийн цэг ба дотоод зай. */
 const STATUS_CHROME = 28
 const MIN_WIDTH = 80
@@ -60,7 +69,12 @@ function cellText(cell: TableCell | undefined): string {
 
 function toCells(view: RecordView): Record<string, TableCell> {
   const cells: Record<string, TableCell> = {
-    [TITLE_COLUMN]: { kind: 'text', text: view.tableTitle ?? view.title },
+    [TITLE_COLUMN]: {
+      kind: 'text',
+      text: view.tableTitle ?? view.title,
+      copyable: view.titleCopyable,
+      avatar: view.avatar,
+    },
   }
   if (view.status) cells[STATUS_COLUMN] = { kind: 'status', ...view.status }
   if (view.amount)
@@ -75,7 +89,7 @@ function toCells(view: RecordView): Record<string, TableCell> {
       ? { kind: 'amount', amount: field.amount, tone: field.tone }
       : field.tone
         ? { kind: 'status', label: String(field.value), tone: field.tone }
-        : { kind: 'text', text: String(field.value) }
+        : { kind: 'text', text: String(field.value), copyable: field.copyable }
   }
   return cells
 }
@@ -92,10 +106,25 @@ function widthOf(column: Omit<TableColumn, 'width'>, rows: TableRow[]): number {
   )
   const chars = Math.max(longest, column.label.length)
   const pill = sample.some((row) => row.cells[column.key]?.kind === 'status')
-  const chrome = pill ? STATUS_CHROME : 0
+  const copy = sample.some((row) => {
+    const cell = row.cells[column.key]
+    return cell?.kind === 'text' && cell.copyable
+  })
+  const avatar = sample.some((row) => {
+    const cell = row.cells[column.key]
+    return cell?.kind === 'text' && cell.avatar
+  })
+  const chrome =
+    (pill ? STATUS_CHROME : 0) +
+    (copy ? COPY_CHROME : 0) +
+    (avatar ? AVATAR_CHROME : 0)
   const width = chars * CHAR_WIDTH + CELL_CHROME + chrome
   return column.sticky
-    ? clamp(width, STICKY_MIN_WIDTH, STICKY_MAX_WIDTH)
+    ? clamp(
+        width,
+        STICKY_MIN_WIDTH,
+        STICKY_MAX_WIDTH + (copy ? COPY_CHROME : 0),
+      )
     : clamp(width, MIN_WIDTH, MAX_WIDTH)
 }
 
@@ -115,7 +144,11 @@ function applyColumnOrder<C extends { key: string; sticky: boolean }>(
   if (!names?.length) return columns
   const byKey = new Map(columns.map((column) => [column.key, column]))
   const listed = names.flatMap((name) => byKey.get(columnKey(name)) ?? [])
-  return [...columns.filter((column) => column.sticky), ...listed]
+  // Гарчиг үргэлж эхэнд — наалдаагүй (`pinTitle: false`) үед ч.
+  const first = columns.filter(
+    (column) => column.sticky || column.key === TITLE_COLUMN,
+  )
+  return [...first, ...listed]
 }
 
 /**
@@ -134,8 +167,9 @@ export function buildRecordTable(
     cells: toCells(view),
   }))
 
+  const pinned = records[0]?.view.pinTitle ?? true
   const order: Omit<TableColumn, 'width'>[] = [
-    { key: TITLE_COLUMN, label: labels.title, align: 'left', sticky: true },
+    { key: TITLE_COLUMN, label: labels.title, align: 'left', sticky: pinned },
   ]
   const seen = new Set<string>([TITLE_COLUMN])
   const add = (key: string, label: string, align: TableColumn['align']) => {

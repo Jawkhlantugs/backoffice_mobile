@@ -101,9 +101,7 @@ describe('canOpenRoute', () => {
   it('gallery, sitemap зөвхөн хөгжүүлэлтэд', () => {
     expect(canOpenRoute(menu(), 'gallery', prod)).toBe(false)
     expect(canOpenRoute(menu(), '_sitemap', prod)).toBe(false)
-    expect(canOpenRoute(menu(), 'gallery', { allowDevRoutes: true })).toBe(
-      true,
-    )
+    expect(canOpenRoute(menu(), 'gallery', { allowDevRoutes: true })).toBe(true)
   })
 
   it('зураглалд байхгүй route анхдагчаар хаалттай', () => {

@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
+import { useDevicePush } from '@/hooks/use-device-push'
 import { useMenuRefresh } from '@/hooks/use-menu-refresh'
 import { configureAmplify } from '@/core/config/amplify'
 import { assertEnvReady } from '@/core/config/env'
@@ -16,6 +17,7 @@ import { useAppLock } from '@/core/session/use-app-lock'
 import { useSessionStore } from '@/core/session/session-store'
 import { useThemeStore } from '@/theme/theme-preference'
 import { useListViewStore } from '@/core/ui/list-view-store'
+import { useFavoriteMenuStore } from '@/core/navigation/favorite-menu-store'
 import { AppLoader, AppText, Screen, ToastHost } from '@/components'
 import { messages, useLanguageStore } from '@/lib/messages'
 import { useAppColors } from '@/theme/use-theme'
@@ -39,15 +41,22 @@ export default function RootLayout() {
   const language = useLanguageStore((store) => store.language)
   const restoreLanguage = useLanguageStore((store) => store.restore)
   const restoreListView = useListViewStore((store) => store.restore)
+  const restoreFavoriteMenus = useFavoriteMenuStore((store) => store.restore)
 
   useAppLock()
   useMenuRefresh()
+  useDevicePush()
 
   useEffect(() => {
     async function boot() {
       // Theme, хэлийг хамгийн түрүүнд — эс бөгөөс анхны кадр өөр өнгө, хэлээр
       // анивчина.
-      await Promise.all([restoreTheme(), restoreLanguage(), restoreListView()])
+      await Promise.all([
+        restoreTheme(),
+        restoreLanguage(),
+        restoreListView(),
+        restoreFavoriteMenus(),
+      ])
 
       try {
         assertEnvReady()
@@ -61,7 +70,7 @@ export default function RootLayout() {
     }
 
     void boot()
-  }, [restoreLanguage, restoreListView, restoreTheme])
+  }, [restoreFavoriteMenus, restoreLanguage, restoreListView, restoreTheme])
 
   async function retryRestore() {
     setRestoreError(await restoreSession())

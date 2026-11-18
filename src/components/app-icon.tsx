@@ -27,6 +27,7 @@ import {
   Clock,
   Coins,
   Columns3,
+  Copy,
   Ellipsis,
   Eye,
   FileText,
@@ -67,6 +68,7 @@ import {
   RefreshCw,
   Repeat,
   RotateCcw,
+  ScanEye,
   ScanFace,
   Search,
   Send,
@@ -87,7 +89,9 @@ import {
   TriangleAlert,
   Trophy,
   Undo2,
+  Upload,
   UserCheck,
+  UserPlus,
   UserCog,
   Users,
   Wallet,
@@ -201,6 +205,10 @@ const ICONS = {
   gauge: Gauge,
   percent: Percent,
   building: Building2,
+  upload: Upload,
+  copy: Copy,
+  userPlus: UserPlus,
+  scanEye: ScanEye,
 } satisfies Record<string, LucideIcon>
 
 export type AppIconName = keyof typeof ICONS

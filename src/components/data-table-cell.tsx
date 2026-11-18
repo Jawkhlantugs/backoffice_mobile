@@ -4,6 +4,8 @@ import { cn } from '@/lib/cn'
 
 import { AmountText } from './amount-text'
 import { AppText } from './app-text'
+import { Avatar } from './avatar'
+import { CopyButton } from './copy-button'
 import type { TableCell, TableColumn } from './record-table'
 import { StatusPill, TONE_TEXT } from './status-pill'
 
@@ -46,15 +48,34 @@ function CellContent({ cell }: { cell: TableCell | undefined }) {
           className={cell.tone ? TONE_TEXT[cell.tone] : 'text-foreground'}
         />
       )
-    case 'text':
-      return (
+    case 'text': {
+      const text = (
         <AppText
           variant="caption"
           numberOfLines={1}
-          className="text-foreground"
+          className={cn(
+            'text-foreground',
+            (cell.copyable || cell.avatar) && 'shrink',
+          )}
         >
           {cell.text}
         </AppText>
       )
+      if (!cell.copyable && !cell.avatar) return text
+      return (
+        <View className="flex-row items-center gap-1">
+          {cell.avatar ? (
+            <Avatar
+              source={cell.text}
+              imageUrl={cell.avatar.imageUrl}
+              size="sm"
+              className="mr-1"
+            />
+          ) : null}
+          {text}
+          {cell.copyable ? <CopyButton value={cell.text} /> : null}
+        </View>
+      )
+    }
   }
 }

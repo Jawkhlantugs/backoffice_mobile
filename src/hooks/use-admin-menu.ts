@@ -6,10 +6,13 @@ import {
   type TeamInfo,
 } from '@/core/navigation/menu-items'
 import { useTeamStore } from '@/core/navigation/team-store'
+import { useFavoriteMenuStore } from '@/core/navigation/favorite-menu-store'
 import {
   buildMenu,
   countByTeam,
   hasMenuPath,
+  menuShortcuts,
+  type MenuShortcut,
   type MenuView,
 } from '@/core/navigation/menu-view'
 import { canOpenRoute } from '@/core/navigation/route-access'
@@ -76,4 +79,37 @@ export function useRouteAccess(): (routeName: string) => boolean {
 export function useHasMenuPath(path: string): boolean {
   const tree = useSessionStore((store) => store.user?.menu) ?? EMPTY_TREE
   return hasMenuPath(tree, path)
+}
+
+export type FavoriteMenus = {
+  /** Нэмсэн дарааллаар; эрх нь хасагдсан цэс орохгүй. */
+  favorites: MenuShortcut[]
+  /** Нэмж болох бүх цэс. */
+  shortcuts: MenuShortcut[]
+  isFavorite: (path: string) => boolean
+  add: (path: string) => void
+  remove: (path: string) => void
+  reorder: (paths: readonly string[]) => void
+}
+
+/** Цэс табын "миний цэс" — сонголт утсанд, жагсаалт нь админы цэснээс. */
+export function useFavoriteMenus(): FavoriteMenus {
+  const tree = useSessionStore((store) => store.user?.menu) ?? EMPTY_TREE
+  const paths = useFavoriteMenuStore((store) => store.paths)
+  const add = useFavoriteMenuStore((store) => store.add)
+  const remove = useFavoriteMenuStore((store) => store.remove)
+  const reorder = useFavoriteMenuStore((store) => store.reorder)
+
+  const shortcuts = menuShortcuts(tree, messages.nav.ungrouped)
+  const byPath = new Map(shortcuts.map((item) => [item.path, item]))
+  const favorites = paths.flatMap((path) => byPath.get(path) ?? [])
+
+  return {
+    favorites,
+    shortcuts,
+    isFavorite: (path) => paths.includes(path),
+    add,
+    remove,
+    reorder,
+  }
 }

@@ -29,6 +29,7 @@ export {
   hasLiquidGlass,
   type GlassSurfaceProps,
 } from './glass-surface'
+export { CopyButton } from './copy-button'
 export { IconButton } from './icon-button'
 export { IconChip } from './icon-chip'
 export { ImageField } from './image-field'

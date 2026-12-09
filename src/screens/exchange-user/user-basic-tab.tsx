@@ -19,6 +19,7 @@ import { formatDate } from '@/lib/date'
 import { messages } from '@/lib/messages'
 
 import { UserBanCard } from './user-ban-card'
+import { UserBankAccountsCard } from './user-bank-accounts-card'
 
 const text = messages.users
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -50,6 +51,8 @@ export function UserBasicTab({ user }: { user: ExchangeUser }) {
           />
         </View>
       </AppCard>
+
+      <UserBankAccountsCard uid={user.id} />
 
       {/* Вэб: KYC-гүй хэрэглэгчид имэйл солих, хориг тавих товч харагдахгүй. */}
       {kycPassed ? (

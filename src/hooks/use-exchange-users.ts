@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { exchangeUserRepository } from '@/data/exchange-user/exchange-user-repository'
+import { userBankAccountRepository } from '@/data/exchange-user/user-bank-account-repository'
 
 const PAGE_SIZE = 20
 
@@ -20,5 +21,13 @@ export function useExchangeUser(id: string) {
     queryKey: ['exchange-users', 'detail', id],
     queryFn: () => exchangeUserRepository.byId(id),
     enabled: id.length > 0,
+  })
+}
+
+export function useUserBankAccounts(uid: string) {
+  return useQuery({
+    queryKey: ['exchange-users', 'bank-accounts', uid],
+    queryFn: () => userBankAccountRepository.verified(uid),
+    enabled: uid.length > 0,
   })
 }

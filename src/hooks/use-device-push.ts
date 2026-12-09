@@ -9,8 +9,8 @@ import { messages } from '@/lib/messages'
 import { pushNotificationService } from '@/services/notifications/push-notification-service'
 
 /**
- * Нэвтэрсний дараа Expo push token авна; мэдэгдэл дээр дарахад `data.url`
- * руу очно. Эрхийн шалгалтыг `RouteGuard` хийнэ.
+ * Нэвтэрсний дараа Expo push token авна; мэдэгдэл дээр дарахад `event` + `refId`-ийн
+ * замаар очно (`push-route.ts`). Эрхийн шалгалтыг `RouteGuard` хийнэ.
  */
 export function useDevicePush(): void {
   const status = useSessionStore((store) => store.status)

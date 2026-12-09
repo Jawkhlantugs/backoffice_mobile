@@ -27,6 +27,8 @@ describe('toPushNotification', () => {
     })
     expect(item.createdUser).toBe('a@x.mn')
     expect(item.approvedUser).toBe('u2')
-    expect(toPushNotification({ approvedUser: null }).approvedUser).toBeUndefined()
+    expect(
+      toPushNotification({ approvedUser: null }).approvedUser,
+    ).toBeUndefined()
   })
 })

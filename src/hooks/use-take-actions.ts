@@ -12,6 +12,7 @@ export const takeActionQueryKeys = {
     ['take-actions', 'list', status ?? 'all'] as const,
   responses: (params: UserTakeActionListParams) =>
     ['take-actions', 'responses', params] as const,
+  response: (uTakeId: string) => ['take-actions', 'response', uTakeId] as const,
 }
 
 export function useTakeActions(status?: TakeActionStatus) {
@@ -25,6 +26,13 @@ export function useTakeActionResponses(params: UserTakeActionListParams) {
   return useQuery({
     queryKey: takeActionQueryKeys.responses(params),
     queryFn: () => takeActionRepository.userResponses(params),
+  })
+}
+
+export function useUserTakeAction(uTakeId: string) {
+  return useQuery({
+    queryKey: takeActionQueryKeys.response(uTakeId),
+    queryFn: () => takeActionRepository.userResponse(uTakeId),
   })
 }
 

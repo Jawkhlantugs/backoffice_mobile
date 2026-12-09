@@ -3,6 +3,8 @@ import * as Device from 'expo-device'
 import type { NotificationResponse } from 'expo-notifications'
 import { Platform } from 'react-native'
 
+import { pushRouteOf } from '@/core/notifications/push-route'
+
 export type PushTokenResult =
   | { kind: 'ready'; token: string }
   | { kind: 'denied' }
@@ -17,14 +19,6 @@ function easProjectId(): string | undefined {
   return typeof fromConfig === 'string'
     ? fromConfig
     : Constants.easConfig?.projectId
-}
-
-/** Зөвхөн апп доторх зам (`/support/1`) — гадаад URL, `//host`-ийг нээхгүй. */
-function routeOf(data: Record<string, unknown>): string | null {
-  const url = data.url
-  return typeof url === 'string' && url.startsWith('/') && !url.startsWith('//')
-    ? url
-    : null
 }
 
 /**
@@ -56,7 +50,7 @@ export const pushNotificationService = {
   },
 
   /**
-   * Мэдэгдэл дээр дарахад `data.url`-ийг `onOpen`-д өгнө. Апп хаалттай үед
+   * Мэдэгдэл дээр дарахад `data`-аас гарсан замыг `onOpen`-д өгнө. Апп хаалттай үед
    * дарсныг ч барина. Буцаах функц нь сонсохоо болино.
    */
   async listenOpens(onOpen: (route: string) => void): Promise<() => void> {
@@ -78,7 +72,7 @@ export const pushNotificationService = {
       if (response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER)
         return
       handledId = identifier
-      const route = routeOf(content.data ?? {})
+      const route = pushRouteOf(content.data ?? {})
       if (route) onOpen(route)
     }
 

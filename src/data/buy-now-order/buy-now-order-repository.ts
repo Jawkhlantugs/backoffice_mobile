@@ -1,5 +1,9 @@
 import { clients } from '@/core/network/clients'
-import { unwrapList, type ListPage } from '@/core/network/envelope'
+import {
+  unwrapList,
+  unwrapObject,
+  type ListPage,
+} from '@/core/network/envelope'
 
 import { toBuyNowOrder, type BuyNowOrderDto } from './buy-now-order-dto'
 import type { BuyNowOrder } from './buy-now-order-model'
@@ -34,6 +38,16 @@ export const buyNowOrderRepository = {
 
     const page = unwrapList<BuyNowOrderDto>(response.data, 'buynow-orders')
     return { ...page, items: page.items.map(toBuyNowOrder) }
+  },
+
+  /** `getBuyNowOrderDetail` — `GET {backoffice}/buynow/orders/{orderId}`. */
+  async getById(orderId: string): Promise<BuyNowOrder> {
+    const response = await clients.backoffice.get(
+      `/buynow/orders/${encodeURIComponent(orderId)}`,
+    )
+    return toBuyNowOrder(
+      unwrapObject<BuyNowOrderDto>(response.data, 'buynow-order'),
+    )
   },
 
   /** Мөнгө хөдөлгөнө — дуудагч тал ConfirmSheet-ээр хамгаална (§1.5). */

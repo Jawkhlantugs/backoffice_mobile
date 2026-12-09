@@ -5,6 +5,7 @@ import { bankExchangeBankTxnRepository } from '@/data/bank-exchange-bank-txn/ban
 import type { AmountCondition } from '@/data/shared/amount-filter'
 import { recentRange, type RangePeriod } from '@/lib/date-range'
 
+import { useLinkedRecord } from './use-linked-record'
 import { usePagedList } from './use-paged-list'
 
 /** Шүүлтүүрийн хавтангийн утга — вэбийн filter panel-тай ижил талбарууд. */
@@ -67,4 +68,10 @@ export function useRefundBankExchangeBankTxn() {
       })
     },
   })
+}
+
+export function useLinkedBankExchangeBankTxn() {
+  return useLinkedRecord('bank-exchange-bank-txn', (id) =>
+    bankExchangeBankTxnRepository.getById(id),
+  )
 }

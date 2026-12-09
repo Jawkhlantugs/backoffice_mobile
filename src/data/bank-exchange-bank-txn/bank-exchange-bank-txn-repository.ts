@@ -1,5 +1,9 @@
 import { clients } from '@/core/network/clients'
-import type { ListPage, PageParams } from '@/core/network/envelope'
+import {
+  unwrapObject,
+  type ListPage,
+  type PageParams,
+} from '@/core/network/envelope'
 import { amountFilterToApi } from '@/data/shared/amount-filter'
 import { fetchList } from '@/data/shared/fetch-list'
 
@@ -45,6 +49,19 @@ export const bankExchangeBankTxnRepository = {
         sortDate: start_day && end_day ? { start_day, end_day } : undefined,
       },
       (dto: BankExchangeBankTxnDto) => toBankExchangeBankTxn(dto),
+    )
+  },
+
+  /** `getExchangeBankTxnDetail` — `GET {backoffice}/banks/exchange-bank-txn/{txnId}`. */
+  async getById(txnId: string): Promise<BankExchangeBankTxn> {
+    const response = await clients.backoffice.get(
+      `/banks/exchange-bank-txn/${encodeURIComponent(txnId)}`,
+    )
+    return toBankExchangeBankTxn(
+      unwrapObject<BankExchangeBankTxnDto>(
+        response.data,
+        'bank-exchange-bank-txn',
+      ),
     )
   },
 

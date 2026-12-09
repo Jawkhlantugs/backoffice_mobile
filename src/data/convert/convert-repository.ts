@@ -1,5 +1,9 @@
 import { clients } from '@/core/network/clients'
-import { unwrapList, type ListPage } from '@/core/network/envelope'
+import {
+  unwrapList,
+  unwrapObject,
+  type ListPage,
+} from '@/core/network/envelope'
 
 import { toConvertRecord, type ConvertRecordDto } from './convert-dto'
 import type { ConvertRecord } from './convert-model'
@@ -32,6 +36,16 @@ export const convertRepository = {
 
     const page = unwrapList<ConvertRecordDto>(response.data, 'convert')
     return { ...page, items: page.items.map(toConvertRecord) }
+  },
+
+  /** `getConvertRecordDetail` — `GET {backoffice}/convert/{id}`. */
+  async getById(id: string): Promise<ConvertRecord> {
+    const response = await clients.backoffice.get(
+      `/convert/${encodeURIComponent(id)}`,
+    )
+    return toConvertRecord(
+      unwrapObject<ConvertRecordDto>(response.data, 'convert'),
+    )
   },
 
   /** Мөнгө хөдөлгөнө — дуудагч тал ConfirmSheet-ээр хамгаална (§1.5). */

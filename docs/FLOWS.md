@@ -695,8 +695,29 @@ Amount — coin бүр өөр тул `COIN_AMOUNT_CURRENCY` (ETH, 18 орон).
 | 3 | `core/notifications/push-store.ts` | Token ба дарсан мэдэгдлийн замыг **санах ойд** барина |
 | 4 | `screens/profile/push-token-card.tsx` | Профайл → "Push мэдэгдэл" — token-ыг хуулж гараар тест хийнэ |
 
-- Мэдэгдлийн `data.url` нь апп доторх зам (`/support/123`). Дарахад тийш очно;
-  гадаад URL, `//host`-ийг нээхгүй.
+- Backend (`admin-service` → `notification-service`) push-ийн `data`-д зөвхөн
+  `{ event, refId }` явуулна — зам явуулахгүй. `core/notifications/push-route.ts`
+  event-ийг зам болгоно (тесттэй). Танихгүй event дарахад юу ч нээхгүй;
+  `event`-гүй хуучин мэдэгдлийн `data.url`-ийг (зөвхөн апп доторх зам) дагана.
+
+  | Event | Зам | refId → endpoint |
+  | --- | --- | --- |
+  | `BANK_WITHDRAWAL_PROCESSING` | `/finance/bank-withdrawals?refId=` | `withdrawalId` → `GET {backoffice}/banks/withdrawals/{id}` (вэбд байхгүй, push-д нэмсэн) |
+  | `EXCHANGE_TXN_MANUAL_REFUND` | `/finance/bank-exchange-bank-txn?refId=` | `txnId` → `GET {backoffice}/banks/exchange-bank-txn/{id}` |
+  | `BUYNOW_ORDER_ERROR` | `/finance/buynow-orders?refId=` | `orderId` → `GET {backoffice}/buynow/orders/{id}` |
+  | `CONVERT_PARTIALLY_COMPLETED` | `/finance/convert?refId=` | `id` → `GET {backoffice}/convert/{id}` |
+  | `CRYPTO_WITHDRAW_FAILED` / `_SUSPENDED` | `/finance/crypto-withdrawal?refId=` | `id` → `GET {backoffice}/crypto/withdrawal-history/{id}` (вэбд байхгүй, push-д нэмсэн) |
+  | `SUPPORT_TICKET_NEW` | `/support/{refId}` (refId-гүй бол `/support`) | ticket id |
+  | `SUPPORT_TICKET_MESSAGE` | `/support/{ticketId}` (refId-гүй бол `/support`) | `ticketId:messageId` — хэрэглэгч ticket дээрээ бичихэд — ээлж солигдоход эсвэл 30 мин завсарласны дараа л (`support-service` `conversation-notify.ts`) |
+  | `TAKE_ACTION_SUBMITTED` | `/take-action/user/{refId}` | `uTakeId` → `GET {takeAction}/user-take-action/{uTakeId}` |
+
+- Жагсаалт нь `?refId=`-ийг `useLinkedRecord`-оор (`[key, 'linked', refId]`)
+  татаж `PagedListScreen`-ийн `linked` → `LinkedRecordSheet`-д харуулна.
+  Ачаалах/алдааг ч нэг хавтан дотор — хоёр Modal солигдвол iOS дээр
+  хоёр дахь нь гарахгүй. Key нь жагсаалтынхтай ижил эхэлдэг тул үйлдлийн
+  дараах invalidate хавтанг ч шинэчилнэ.
+- `TAKE_ACTION_SUBMITTED`-ийн `refId` нь `uTakeId`; түүнгүй үед backend
+  хэрэглэгчийн `uid`-ийг тавьдаг — дэлгэрэнгүй "олдсонгүй" алдаа гаргана.
 - Түгжээтэй / нэвтрээгүй үед дарсан бол зам хадгалагдаж, `signedIn` болмогц
   очно. Эрхгүй замыг `RouteGuard` хаана.
 - Token авмагц `POST {security}/push-token { token }`-оор backend-д хадгална
@@ -753,7 +774,7 @@ Amount — coin бүр өөр тул `COIN_AMOUNT_CURRENCY` (ETH, 18 орон).
 
 | Таб | Вэб эх | Агуулга |
 | --- | --- | --- |
-| Үндсэн | `basic-information-tab.tsx` | User ID, нэр, sub-account, имэйл, VIP, бүртгүүлсэн, KYC статус → `UserBanCard` (хязгаарлалт) → Имэйл солих / Бүртгэл идэвхжүүлэх |
+| Үндсэн | `basic-information-tab.tsx` + `bank-information-tab.tsx` | User ID, нэр, sub-account, имэйл, VIP, бүртгүүлсэн, KYC статус → баталгаажсан банкны данс (`UserBankAccountsCard`) → `UserBanCard` (хязгаарлалт) → Имэйл солих / Бүртгэл идэвхжүүлэх |
 | Хөрөнгө | `asset-content/` | Огноо сонгоогүй = одоогийн үлдэгдэл; огноо сонговол `{finance}/user/balance-snapshot` `{uid, date}` |
 | Аюулгүй байдал | `authentication-tab.tsx` | Баталгаажуулалтын төлөв + SMS / Authenticator reset |
 
@@ -779,9 +800,13 @@ Amount — coin бүр өөр тул `COIN_AMOUNT_CURRENCY` (ETH, 18 орон).
 - Withdraw/Trade/Futures унтраалга — шалтгаан **заавал**
   (`compliance.user.*-ban`)
 
+Банкны данс: `POST {backoffice}/users/{id}/bank-accounts/list`
+`{current: 1, export: true, userId}` (вэбийн `getUserBankAccounts`). Вэб бүх
+статусыг харуулдаг; mobile зөвхөн `status === 'verified'`-ийг
+(`verifiedBankWallets`). DTO нь `bank-account/`-ийн `toUserBankWallet`.
+
 Вэбд байгаа ч mobile-д ороогүй: Old Email (админы лог 200-г хайж
-тооцдог), Bank Information,
-KYC Info таб, доод 16 жагсаалт (Deposit, Withdraw, Orders, Auth Log …).
+тооцдог), KYC Info таб, доод 16 жагсаалт (Deposit, Withdraw, Orders, Auth Log …).
 
 - Цэсний зам: `/portal/user-information` → `/users`.
 

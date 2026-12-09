@@ -4,6 +4,7 @@ import { bankWithdrawalRepository } from '@/data/bank-withdrawal/bank-withdrawal
 import type { AmountCondition } from '@/data/shared/amount-filter'
 import { recentRange, type RangePeriod } from '@/lib/date-range'
 
+import { useLinkedRecord } from './use-linked-record'
 import { usePagedList } from './use-paged-list'
 
 /** Шүүлтүүрийн хавтангийн утга — вэбийн filter panel-тай ижил талбарууд. */
@@ -48,4 +49,10 @@ export function useMarkBankWithdrawTransferred() {
       void queryClient.invalidateQueries({ queryKey: ['bank-withdrawals'] })
     },
   })
+}
+
+export function useLinkedBankWithdrawal() {
+  return useLinkedRecord('bank-withdrawals', (id) =>
+    bankWithdrawalRepository.getById(id),
+  )
 }

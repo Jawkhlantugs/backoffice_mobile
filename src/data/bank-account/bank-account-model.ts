@@ -22,6 +22,11 @@ export type UserBankWallet = {
   createdAt: string
 }
 
+/** Зөвхөн баталгаажсан данс — хэрэглэгч рүү мөнгө буцаах боломжтой нь эдгээр. */
+export function verifiedBankWallets(items: UserBankWallet[]): UserBankWallet[] {
+  return items.filter((item) => item.status === 'verified')
+}
+
 /** `exchangeBankWalletsSchema` — биржийн өөрийн данс. */
 export type ExchangeBankWallet = {
   id: string

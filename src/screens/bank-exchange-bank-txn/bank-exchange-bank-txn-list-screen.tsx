@@ -7,6 +7,7 @@ import {
 } from '@/data/bank-exchange-bank-txn/bank-exchange-bank-txn-model'
 import {
   useBankExchangeBankTxns,
+  useLinkedBankExchangeBankTxn,
   type BankExchangeBankTxnFilters,
 } from '@/hooks/use-bank-exchange-bank-txn'
 import { messages } from '@/lib/messages'
@@ -19,6 +20,7 @@ const text = messages.finance
 
 export function BankExchangeBankTxnListScreen() {
   const record = useBankExchangeBankTxnRecord()
+  const linked = useLinkedBankExchangeBankTxn()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<ExchangeBankTxnStatus | typeof ALL>(ALL)
   const [filters, setFilters] = useState<BankExchangeBankTxnFilters>({})
@@ -76,6 +78,7 @@ export function BankExchangeBankTxnListScreen() {
           ) : undefined
         }
         record={record}
+        linked={linked}
         tableLabels={{ title: text.fields.id }}
       />
       <BankExchangeBankTxnFilterSheet

@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { convertRepository } from '@/data/convert/convert-repository'
 import { withDefaultRange, type ListFilters } from '@/lib/list-filters'
 
+import { useLinkedRecord } from './use-linked-record'
 import { usePagedList } from './use-paged-list'
 
 export function useConvertRecords(
@@ -26,4 +27,8 @@ export function useRetryConvert() {
       void queryClient.invalidateQueries({ queryKey: ['convert'] })
     },
   })
+}
+
+export function useLinkedConvertRecord() {
+  return useLinkedRecord('convert', (id) => convertRepository.getById(id))
 }

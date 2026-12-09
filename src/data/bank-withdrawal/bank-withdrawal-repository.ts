@@ -1,5 +1,9 @@
 import { clients } from '@/core/network/clients'
-import type { ListPage, PageParams } from '@/core/network/envelope'
+import {
+  unwrapObject,
+  type ListPage,
+  type PageParams,
+} from '@/core/network/envelope'
 import { amountFilterToApi } from '@/data/shared/amount-filter'
 import { fetchList } from '@/data/shared/fetch-list'
 
@@ -41,6 +45,16 @@ export const bankWithdrawalRepository = {
         sortDate: start_day && end_day ? { start_day, end_day } : undefined,
       },
       (dto: BankWithdrawalDto) => toBankWithdrawal(dto),
+    )
+  },
+
+  /** Push-ийн `refId` (`withdrawalId`). Вэб админ дууддаггүй — backend push-д зориулж нэмсэн. */
+  async getById(id: string): Promise<BankWithdrawal> {
+    const response = await clients.backoffice.get(
+      `/banks/withdrawals/${encodeURIComponent(id)}`,
+    )
+    return toBankWithdrawal(
+      unwrapObject<BankWithdrawalDto>(response.data, 'bank-withdrawal'),
     )
   },
 

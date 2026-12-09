@@ -52,8 +52,14 @@ function SubContentAnswer({ item }: { item: TakeActionSubContent }) {
   )
 }
 
-export function UserResponseCard({ response }: { response: UserTakeAction }) {
-  const [expanded, setExpanded] = useState(false)
+export function UserResponseCard({
+  response,
+  initiallyExpanded = false,
+}: {
+  response: UserTakeAction
+  initiallyExpanded?: boolean
+}) {
+  const [expanded, setExpanded] = useState(initiallyExpanded)
 
   return (
     <AppCard className="gap-3">

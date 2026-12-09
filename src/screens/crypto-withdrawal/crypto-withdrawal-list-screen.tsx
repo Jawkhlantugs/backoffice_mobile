@@ -9,7 +9,10 @@ import {
   COIN_AMOUNT_CURRENCY,
   isValidAmountFilter,
 } from '@/data/shared/amount-filter'
-import { useCryptoWithdrawals } from '@/hooks/use-crypto-withdrawals'
+import {
+  useCryptoWithdrawals,
+  useLinkedCryptoWithdrawal,
+} from '@/hooks/use-crypto-withdrawals'
 import { activeFilterCount, type ListFilters } from '@/lib/list-filters'
 import { messages } from '@/lib/messages'
 
@@ -20,6 +23,7 @@ const text = messages.finance
 
 export function CryptoWithdrawalListScreen() {
   const record = useCryptoWithdrawalRecord()
+  const linked = useLinkedCryptoWithdrawal()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<CryptoWithdrawalStatus | typeof ALL>(ALL)
   const [filters, setFilters] = useState<ListFilters>({})
@@ -73,6 +77,7 @@ export function CryptoWithdrawalListScreen() {
           ) : undefined
         }
         record={record}
+        linked={linked}
         tableLabels={{ title: text.fields.id }}
       />
       {/* Вэбийн `CRYPTO_WITHDRAWAL_FILTER_FIELDS` — статус чип дээр. */}

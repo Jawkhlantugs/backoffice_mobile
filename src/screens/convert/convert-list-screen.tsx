@@ -5,7 +5,7 @@ import {
   CONVERT_STATUSES,
   type ConvertStatus,
 } from '@/data/convert/convert-model'
-import { useConvertRecords } from '@/hooks/use-convert'
+import { useConvertRecords, useLinkedConvertRecord } from '@/hooks/use-convert'
 import { activeFilterCount, type ListFilters } from '@/lib/list-filters'
 import { messages } from '@/lib/messages'
 
@@ -16,6 +16,7 @@ const text = messages.finance
 
 export function ConvertListScreen() {
   const record = useConvertRecord()
+  const linked = useLinkedConvertRecord()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<ConvertStatus | typeof ALL>(ALL)
   const [filters, setFilters] = useState<ListFilters>({})
@@ -69,6 +70,7 @@ export function ConvertListScreen() {
           ) : undefined
         }
         record={record}
+        linked={linked}
         tableLabels={{
           title: text.fields.toTxnId,
           amount: text.fields.toAmount,

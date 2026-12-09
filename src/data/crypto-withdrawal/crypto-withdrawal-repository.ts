@@ -1,5 +1,9 @@
 import { clients } from '@/core/network/clients'
-import { unwrapList, type ListPage } from '@/core/network/envelope'
+import {
+  unwrapList,
+  unwrapObject,
+  type ListPage,
+} from '@/core/network/envelope'
 import {
   amountFilterToApi,
   COIN_AMOUNT_CURRENCY,
@@ -79,6 +83,16 @@ export const cryptoWithdrawalRepository = {
       'crypto-withdrawal',
     )
     return { ...page, items: page.items.map(toCryptoWithdrawal) }
+  },
+
+  /** Push-ийн `refId` (withdraw-history `id`). Вэб админ дууддаггүй — backend push-д зориулж нэмсэн. */
+  async getById(id: string): Promise<CryptoWithdrawal> {
+    const response = await clients.backoffice.get(
+      `/crypto/withdrawal-history/${encodeURIComponent(id)}`,
+    )
+    return toCryptoWithdrawal(
+      unwrapObject<CryptoWithdrawalDto>(response.data, 'crypto-withdrawal'),
+    )
   },
 
   /** Мөнгө хөдөлгөнө — дуудагч тал ConfirmSheet-ээр хамгаална (§1.5). */

@@ -7,6 +7,7 @@ import {
 } from '@/data/bank-withdrawal/bank-withdrawal-model'
 import {
   useBankWithdrawals,
+  useLinkedBankWithdrawal,
   type BankWithdrawalFilters,
 } from '@/hooks/use-bank-withdrawals'
 import { messages } from '@/lib/messages'
@@ -19,6 +20,7 @@ const text = messages.finance
 
 export function BankWithdrawalListScreen() {
   const record = useBankWithdrawalRecord()
+  const linked = useLinkedBankWithdrawal()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<BankWithdrawalStatus | typeof ALL>(ALL)
   const [filters, setFilters] = useState<BankWithdrawalFilters>({})
@@ -76,6 +78,7 @@ export function BankWithdrawalListScreen() {
           ) : undefined
         }
         record={record}
+        linked={linked}
         tableLabels={{ title: text.fields.id, amount: text.fields.totalAmount }}
       />
       <BankWithdrawalFilterSheet

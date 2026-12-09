@@ -67,6 +67,19 @@ export const takeActionRepository = {
     return { ...page, items: page.items.map(toUserTakeAction) }
   },
 
+  /**
+   * Нэг хариу — `GET .../user-take-action/{uTakeId}` (account-service).
+   * Вэб админ дууддаггүй; push-ийн `refId`-ээр нээхэд л.
+   */
+  async userResponse(uTakeId: string): Promise<UserTakeAction> {
+    const response = await clients.takeAction.get(
+      `/user-take-action/${encodeURIComponent(uTakeId)}`,
+    )
+    return toUserTakeAction(
+      unwrapObject<UserTakeActionDto>(response.data, 'user-take-action'),
+    )
+  },
+
   /** Асуумжид хавсаргасан зургийн түр URL — диск дээр хадгалахгүй (§4). */
   async imageSignedUrl(privateImageUrl: string): Promise<string> {
     const response = await clients.takeAction.post(

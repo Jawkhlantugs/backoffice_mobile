@@ -5,7 +5,10 @@ import {
   BUY_NOW_STATUSES,
   type BuyNowStatus,
 } from '@/data/buy-now-order/buy-now-order-model'
-import { useBuyNowOrders } from '@/hooks/use-buy-now-orders'
+import {
+  useBuyNowOrders,
+  useLinkedBuyNowOrder,
+} from '@/hooks/use-buy-now-orders'
 import { activeFilterCount, type ListFilters } from '@/lib/list-filters'
 import { messages } from '@/lib/messages'
 
@@ -16,6 +19,7 @@ const text = messages.finance
 
 export function BuyNowOrderListScreen() {
   const record = useBuyNowOrderRecord()
+  const linked = useLinkedBuyNowOrder()
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<BuyNowStatus | typeof ALL>(ALL)
   const [filters, setFilters] = useState<ListFilters>({})
@@ -69,6 +73,7 @@ export function BuyNowOrderListScreen() {
           ) : undefined
         }
         record={record}
+        linked={linked}
         tableLabels={{
           title: text.fields.orderId,
           amount: text.fields.payAmountFiat,

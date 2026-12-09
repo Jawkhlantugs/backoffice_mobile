@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { cryptoWithdrawalRepository } from '@/data/crypto-withdrawal/crypto-withdrawal-repository'
 import { withDefaultRange, type ListFilters } from '@/lib/list-filters'
 
+import { useLinkedRecord } from './use-linked-record'
 import { usePagedList } from './use-paged-list'
 
 export function useCryptoWithdrawals(
@@ -36,4 +37,10 @@ export function useCryptoWithdrawAction() {
       void queryClient.invalidateQueries({ queryKey: ['crypto-withdrawals'] })
     },
   })
+}
+
+export function useLinkedCryptoWithdrawal() {
+  return useLinkedRecord('crypto-withdrawals', (id) =>
+    cryptoWithdrawalRepository.getById(id),
+  )
 }

@@ -1,6 +1,7 @@
 import { View } from 'react-native'
 
 import { useScreenLeading } from '@/core/navigation/use-screen-leading'
+import type { LinkedRecord } from '@/hooks/use-linked-record'
 import type { PagedList } from '@/hooks/use-paged-list'
 import { usePullRefresh } from '@/hooks/use-pull-refresh'
 import { messages } from '@/lib/messages'
@@ -9,6 +10,7 @@ import { AppLoader } from './app-loader'
 import type { HeaderAction } from './app-header'
 import type { AppIconName } from './app-icon'
 import type { FilterChip } from './filter-chips'
+import { LinkedRecordSheet } from './linked-record-sheet'
 import { RecordListScreen } from './record-list-screen'
 import type { RecordView } from './record-view'
 
@@ -30,6 +32,7 @@ export function PagedListScreen<T, S extends string = string>({
   statusChips,
   headerActions = [],
   filters,
+  linked,
 }: {
   title: string
   subtitle?: string
@@ -52,6 +55,8 @@ export function PagedListScreen<T, S extends string = string>({
   headerActions?: HeaderAction[]
   /** Хайлтын доор харагдах нэмэлт шүүлтүүр (segment, сонголт). */
   filters?: React.ReactNode
+  /** Push-аас `?refId=`-ээр нээгдсэн бичлэг (`useLinkedRecord`). */
+  linked?: LinkedRecord<T>
 }) {
   const leading = useScreenLeading()
   const refresh = usePullRefresh(() => list.refetch())
@@ -62,40 +67,43 @@ export function PagedListScreen<T, S extends string = string>({
       : undefined
 
   return (
-    <RecordListScreen
-      title={title}
-      subtitle={[subtitle, count].filter(Boolean).join(' · ') || undefined}
-      leading={leading}
-      headerActions={[
-        ...headerActions,
-        {
-          icon: 'refresh',
-          label: messages.common.refresh,
-          onPress: () => list.refetch(),
-        },
-      ]}
-      search={search}
-      statusChips={statusChips}
-      filters={filters}
-      items={list.items}
-      keyExtractor={keyExtractor}
-      record={record}
-      tableLabels={tableLabels}
-      loading={list.isPending}
-      error={list.error}
-      onRetry={() => list.refetch()}
-      refreshing={refresh.refreshing}
-      onRefresh={refresh.onRefresh}
-      emptyIcon={emptyIcon}
-      emptyLabel={emptyLabel}
-      onEndReached={list.loadMore}
-      footer={
-        list.loadingMore ? (
-          <View className="py-4">
-            <AppLoader />
-          </View>
-        ) : undefined
-      }
-    />
+    <>
+      <RecordListScreen
+        title={title}
+        subtitle={[subtitle, count].filter(Boolean).join(' · ') || undefined}
+        leading={leading}
+        headerActions={[
+          ...headerActions,
+          {
+            icon: 'refresh',
+            label: messages.common.refresh,
+            onPress: () => list.refetch(),
+          },
+        ]}
+        search={search}
+        statusChips={statusChips}
+        filters={filters}
+        items={list.items}
+        keyExtractor={keyExtractor}
+        record={record}
+        tableLabels={tableLabels}
+        loading={list.isPending}
+        error={list.error}
+        onRetry={() => list.refetch()}
+        refreshing={refresh.refreshing}
+        onRefresh={refresh.onRefresh}
+        emptyIcon={emptyIcon}
+        emptyLabel={emptyLabel}
+        onEndReached={list.loadMore}
+        footer={
+          list.loadingMore ? (
+            <View className="py-4">
+              <AppLoader />
+            </View>
+          ) : undefined
+        }
+      />
+      {linked ? <LinkedRecordSheet linked={linked} record={record} /> : null}
+    </>
   )
 }

@@ -324,7 +324,7 @@ scheme байгаа тул route бүрийг navigator түвшинд хаан�
 | Дэлгэц      | Route            | Дэлгэц (screens/)                  | Endpoint                          |
 | ----------- | ----------------- | ----------------------------------- | ---------------------------------- |
 | Жагсаалт    | `app/support/index.tsx`  | `support/ticket-list-screen.tsx`    | `POST {backoffice}/support/tickets/list` |
-| Дэлгэрэнгүй | `app/support/[id].tsx`   | `support/ticket-detail-screen.tsx`  | Жагсаалтын cache-ээс (`useSupportTicket`) — `GET …/tickets/{id}` нь `x-support-key` шаарддаг, админд 401 |
+| Дэлгэрэнгүй | `app/support/[id].tsx`   | `support/ticket-detail-screen.tsx`  | Жагсаалтын cache-ээс (`useSupportTicket`); cache-д байхгүй бол (push-оор ирсэн шинэ ticket) эхний хуудсыг дахин татаж хайна — `GET …/tickets/{id}` нь `x-support-key` шаарддаг, админд 401 |
 
 - Цэсний зам: `SUPPORT_TICKETS_MENU_PATH = '/portal/support/tickets'` →
   `MOBILE_ROUTES`-д `/support`.

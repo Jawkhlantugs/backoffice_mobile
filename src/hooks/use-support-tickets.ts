@@ -55,6 +55,25 @@ function findListedTicket(
   return undefined
 }
 
+// Push-оор нээгдсэн шинэ ticket cache-д хараахан байхгүй — эхний хуудсыг шинээр татаж хайна.
+export async function loadSupportTicket(
+  queryClient: QueryClient,
+  id: string,
+): Promise<SupportTicket> {
+  const cached = findListedTicket(queryClient, id)
+  if (cached) return cached
+
+  const firstPage = await queryClient.fetchQuery({
+    queryKey: ticketQueryKeys.list(),
+    queryFn: () =>
+      supportTicketRepository.list({ page: 1, pageSize: PAGE_SIZE }),
+    staleTime: 0,
+  })
+  const ticket = firstPage.items.find((item) => item.id === id)
+  if (!ticket) throw new Error(messages.supportTickets.notInList)
+  return ticket
+}
+
 // ⚠️ `GET /support/tickets/{id}` нь харилцагчийн `x-support-key` шаарддаг —
 // админ token-оор 401 өгч session-ийг унагаана. Вэб ч жагсаалтын мөрөөс нээдэг.
 export function useSupportTicket(id: string) {
@@ -62,11 +81,7 @@ export function useSupportTicket(id: string) {
 
   return useQuery({
     queryKey: ticketQueryKeys.detail(id),
-    queryFn: () => {
-      const ticket = findListedTicket(queryClient, id)
-      if (!ticket) throw new Error(messages.supportTickets.notInList)
-      return ticket
-    },
+    queryFn: () => loadSupportTicket(queryClient, id),
     enabled: id.length > 0,
     retry: false,
   })

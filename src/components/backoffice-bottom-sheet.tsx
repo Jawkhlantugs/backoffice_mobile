@@ -51,12 +51,15 @@ export function BackofficeBottomSheet({
   title,
   onClose,
   className,
+  overlay,
   children,
 }: {
   visible: boolean
   title?: string
   onClose: () => void
   className?: string
+  /** Хавтангийн дээр, ижил Modal дотор гарах popup — давхар Modal нээхгүй. */
+  overlay?: React.ReactNode
   children: React.ReactNode
 }) {
   const { colors } = useAppColors()
@@ -151,6 +154,7 @@ export function BackofficeBottomSheet({
             </GlassSurface>
           </Animated.View>
         </KeyboardAvoider>
+        {overlay}
       </GestureHandlerRootView>
     </Modal>
   )

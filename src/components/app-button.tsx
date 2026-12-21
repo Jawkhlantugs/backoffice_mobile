@@ -10,7 +10,8 @@ import { AppIcon, type AppIconName, type IconTone } from './app-icon'
 import { AppText } from './app-text'
 import { GlassSurface } from './glass-surface'
 
-type Variant = 'primary' | 'secondary' | 'destructive' | 'ghost'
+type Variant =
+  'primary' | 'secondary' | 'destructive' | 'success' | 'warning' | 'ghost'
 type Size = 'md' | 'lg'
 
 /** Glass байхгүй үеийн хатуу дэвсгэр — өмнөх харагдацтай ижил. */
@@ -18,6 +19,8 @@ const FALLBACK: Record<Variant, string> = {
   primary: 'bg-primary',
   secondary: 'bg-card border border-border',
   destructive: 'bg-destructive',
+  success: 'bg-success',
+  warning: 'bg-warning',
   ghost: 'bg-transparent',
 }
 
@@ -25,6 +28,8 @@ const LABEL: Record<Variant, string> = {
   primary: 'text-primary-foreground',
   secondary: 'text-foreground',
   destructive: 'text-destructive-foreground',
+  success: 'text-success-foreground',
+  warning: 'text-warning-foreground',
   ghost: 'text-muted-foreground',
 }
 
@@ -32,10 +37,12 @@ const ICON_TONE: Record<Variant, IconTone> = {
   primary: 'inverse',
   secondary: 'default',
   destructive: 'inverse',
+  success: 'inverse',
+  warning: 'inverse',
   ghost: 'muted',
 }
 
-/** Glass-ийн будаг: primary/destructive нь өнгөтэй, secondary нь цэвэр glass. */
+/** Glass-ийн будаг: secondary нь цэвэр glass, бусад нь өнгөтэй. */
 const TINT: Record<
   Exclude<Variant, 'ghost'>,
   (colors: AppColors) => string | undefined
@@ -43,6 +50,8 @@ const TINT: Record<
   primary: (colors) => colors.primary,
   secondary: () => undefined,
   destructive: (colors) => colors.destructive,
+  success: (colors) => colors.success,
+  warning: (colors) => colors.warning,
 }
 
 const HEIGHT: Record<Size, string> = {
@@ -100,9 +109,9 @@ export function AppButton({
     loading || busy ? (
       <ActivityIndicator
         color={
-          variant === 'primary' || variant === 'destructive'
-            ? colors.primaryForeground
-            : colors.foreground
+          variant === 'secondary' || variant === 'ghost'
+            ? colors.foreground
+            : colors.primaryForeground
         }
       />
     ) : (

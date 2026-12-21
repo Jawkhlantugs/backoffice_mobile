@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { View } from 'react-native'
 
 import { toast } from '@/core/ui/toast-store'
@@ -8,7 +8,27 @@ import { AppButton } from './app-button'
 import type { AppIconName } from './app-icon'
 import { ConfirmSheet, type ConfirmSheetProps } from './confirm-sheet'
 
-export type RecordAction = {
+export type RecordActionSheetProps = {
+  visible: boolean
+  onConfirm: (value: string) => Promise<void>
+  onCancel: () => void
+}
+
+type RecordActionConfirm =
+  | {
+      confirm: Pick<
+        ConfirmSheetProps,
+        'title' | 'description' | 'reason' | 'confirmLabel'
+      >
+      renderSheet?: undefined
+    }
+  | {
+      confirm?: undefined
+      /** Нэг талбарт шалтгаан хүрэлцэхгүй бол ConfirmSheet-ийн оронд гарна. */
+      renderSheet: (props: RecordActionSheetProps) => ReactNode
+    }
+
+export type RecordAction = RecordActionConfirm & {
   key: string
   label: string
   icon?: AppIconName
@@ -16,11 +36,7 @@ export type RecordAction = {
   destructive?: boolean
   /** Статусаас шалтгаалж харагдахгүй байх үед. */
   hidden?: boolean
-  confirm: Pick<
-    ConfirmSheetProps,
-    'title' | 'description' | 'reason' | 'confirmLabel'
-  >
-  /** `reason` өгсөн бол бөглөсөн текст ирнэ. */
+  /** `reason` эсвэл `renderSheet` өгсөн бол бөглөсөн текст ирнэ. */
   run: (reason?: string) => Promise<unknown>
 }
 
@@ -36,6 +52,14 @@ export function RecordActions({ actions }: { actions: RecordAction[] }) {
   if (visible.length === 0) return null
 
   const active = visible.find((action) => action.key === activeKey)
+  const confirm = active?.confirm
+
+  const close = () => setActiveKey(null)
+  const runAction = async (action: RecordAction, value?: string) => {
+    await action.run(value)
+    toast.success(messages.common.done)
+    close()
+  }
 
   return (
     <>
@@ -54,20 +78,30 @@ export function RecordActions({ actions }: { actions: RecordAction[] }) {
       </View>
 
       <ConfirmSheet
-        visible={active !== undefined}
-        title={active?.confirm.title ?? ''}
-        description={active?.confirm.description ?? ''}
-        reason={active?.confirm.reason}
-        confirmLabel={active?.confirm.confirmLabel ?? active?.label}
+        visible={confirm !== undefined}
+        title={confirm?.title ?? ''}
+        description={confirm?.description ?? ''}
+        reason={confirm?.reason}
+        confirmLabel={confirm?.confirmLabel ?? active?.label}
         destructive={active?.destructive}
-        onCancel={() => setActiveKey(null)}
+        onCancel={close}
         onConfirm={async (reason) => {
-          if (!active) return
-          await active.run(reason)
-          toast.success(messages.common.done)
-          setActiveKey(null)
+          if (active) await runAction(active, reason)
         }}
       />
+
+      {/* Хаагдах хөдөлгөөн нь харагдахын тулд идэвхгүй үед ч mount хэвээр. */}
+      {visible.map((action) =>
+        action.renderSheet ? (
+          <Fragment key={action.key}>
+            {action.renderSheet({
+              visible: action.key === activeKey,
+              onCancel: close,
+              onConfirm: (value) => runAction(action, value),
+            })}
+          </Fragment>
+        ) : null,
+      )}
     </>
   )
 }

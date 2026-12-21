@@ -1,15 +1,22 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query'
 
 import { useSessionStore } from '@/core/session/session-store'
+import {
+  actionMfaRepository,
+  type ActionMfaScope,
+} from '@/data/auth/action-mfa-repository'
 import type { ExchangeUser } from '@/data/exchange-user/exchange-user-model'
 import { banReason, type BanKind } from '@/data/exchange-user/user-ban'
 import { resolveBanReason } from '@/data/exchange-user/user-ban-reason'
 import { userSecurityRepository } from '@/data/exchange-user/user-security-repository'
 import type { MfaName } from '@/data/exchange-user/user-security-model'
 
-function securityKey(uid: string) {
-  return ['user-security', uid] as const
-}
+import { applyBan, securityKey, syncBanState } from './sync-ban-state'
 
 export function useUserSecurity(uid: string) {
   return useQuery({
@@ -67,37 +74,58 @@ export function useChangeEmail(uid: string) {
 
 const BAN_REQUEST: Record<
   BanKind,
-  (uid: string, isBan: boolean, reason: string) => Promise<void>
+  (
+    uid: string,
+    isBan: boolean,
+    reason: string,
+    actionMfaToken: string,
+  ) => Promise<void>
 > = {
   withdraw: userSecurityRepository.withdrawBan,
   trade: userSecurityRepository.tradeBan,
   futures: userSecurityRepository.futuresBan,
 }
 
-/** `can*` туг `/users/detail`-д ч ирдэг тул хоёуланг нь шинэчилнэ. */
+const BAN_MFA_SCOPE: Record<BanKind, ActionMfaScope> = {
+  withdraw: 'withdraw-ban',
+  trade: 'trade-ban',
+  futures: 'futures-ban',
+}
+
+function refreshBanRecords(queryClient: QueryClient) {
+  void queryClient.invalidateQueries({ queryKey: ['user-ban-log'] })
+  void queryClient.invalidateQueries({ queryKey: ['user-withdraw-ban-latest'] })
+  // Withdraw нээхэд хоригийн жагсаалтын мөрүүд ч арилдаг.
+  void queryClient.invalidateQueries({ queryKey: ['crypto-withdraw-bans'] })
+}
+
+/** Төлөвийг шууд тусгаад, сервер дээр таарах хүртэл ард нь дахин уншина. */
 export function useSetBan(uid: string) {
   const queryClient = useQueryClient()
   const adminEmail = useSessionStore((store) => store.user?.email)
 
   return useMutation({
-    mutationFn: ({
+    mutationFn: async ({
       kind,
       isBan,
       reason,
+      code,
     }: {
       kind: BanKind
       isBan: boolean
       reason: string
-    }) => BAN_REQUEST[kind](uid, isBan, banReason(adminEmail, reason)),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: securityKey(uid) })
-      void queryClient.invalidateQueries({
-        queryKey: ['exchange-users', 'detail', uid],
-      })
-      void queryClient.invalidateQueries({ queryKey: ['user-ban-log'] })
-      void queryClient.invalidateQueries({
-        queryKey: ['user-withdraw-ban-latest'],
-      })
+      code: string
+    }) => {
+      const token = await actionMfaRepository.verify(code, BAN_MFA_SCOPE[kind])
+      await BAN_REQUEST[kind](uid, isBan, banReason(adminEmail, reason), token)
+    },
+    onSuccess: async (_data, { kind, isBan }) => {
+      await applyBan(queryClient, uid, kind, isBan)
+      refreshBanRecords(queryClient)
+      // Шалтгаан, жагсаалт ч хоцорч бичигддэг тул төлөв таарсны дараа дахин уншина.
+      void syncBanState(queryClient, uid).then(() =>
+        refreshBanRecords(queryClient),
+      )
     },
   })
 }

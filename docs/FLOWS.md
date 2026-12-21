@@ -797,8 +797,15 @@ Amount — coin бүр өөр тул `COIN_AMOUNT_CURRENCY` (ETH, 18 орон).
   `reason.validate`-ээр шалгана
 - Бүртгэл идэвхжүүлэх (`account-enable`) — **"битүүмжлэх" товч байхгүй**
   (endpoint олдоогүй, §1.7)
-- Withdraw/Trade/Futures унтраалга — шалтгаан **заавал**
-  (`compliance.user.*-ban`)
+- Withdraw/Trade/Futures унтраалга (`UserBanConfirmSheet`) — шалтгаан
+  **заавал**, Батлахад 2FA код тусдаа popup-аар (`MfaCodePopup`) асууна.
+  `POST {backoffice}/auth/action-mfa/verify`
+  `{code, accessToken, scope}` → `token`, дараа нь `{compliance}/user/*-ban`-ийн
+  body-д `actionMfaToken`. `scope`: `withdraw-ban` / `trade-ban` / `futures-ban`.
+  Withdraw нээхэд хамт арилах хоригуудыг анхааруулна (`UserBanLiftWarning`).
+  Амжилттай бол төлөвийг cache-д шууд тусгаад (`applyBan`), `/users/detail` ба
+  `security-info` таарах хүртэл ~40 сек дахин уншина (`syncBanState`) —
+  `/users/detail` өөр системээс уншдаг тул хоцордог
 
 Банкны данс: `POST {backoffice}/users/{id}/bank-accounts/list`
 `{current: 1, export: true, userId}` (вэбийн `getUserBankAccounts`). Вэб бүх
@@ -817,7 +824,7 @@ Amount — coin бүр өөр тул `COIN_AMOUNT_CURRENCY` (ETH, 18 орон).
 
 | Домэйн | Товч | Endpoint | Тэмдэглэл |
 | --- | --- | --- | --- |
-| `bank-exchange-bank-txn` | Шийдэх / Буцаах | `POST {finance}/bank-transaction/{txnId}/solve` `{message}`, `/refund` `{iban}` | `solveExchangeBankTnx`/`manualRefundExchangeBankTnx` — **exchange-txn-task биш, exchange-bank-txn**-д хамаарна |
+| `bank-exchange-bank-txn` | Шийдэх / Буцаах | `POST {finance}/bank-transaction/{txnId}/solve` `{message}`, `/refund` `{iban}` | `solveExchangeBankTnx`/`manualRefundExchangeBankTnx` — **exchange-txn-task биш, exchange-bank-txn**-д хамаарна. Хоёул зөвхөн `MANUAL_REFUND` төлөвт. Шийдэх — `SolveTxnSheet` (шалтгаан заавал); буцаах — `ManualRefundSheet`: IBAN `MN`-ээр эхэлж, `GET /bank-transaction/account-name?iban=`-аар эзэмшигчийн нэр олдсоны дараа л батлагдана |
 | `crypto-withdrawal` | Зөвшөөрөх / Буцаах | `POST {finance}/crypto-withdraw/action` `{historyId, action:'APPROVE'|'REFUND'}` | |
 | `crypto-failed-withdrawal` | Буцаах | `POST {finance}/failed-withdraw/manual` `{id}` | |
 | `bank-withdrawal` | Шилжүүлсэн гэж тэмдэглэх | `PUT {bankV2}/user-bank-withdraw/{id}/mark-transferred` | body-гүй |

@@ -42,7 +42,11 @@ export { MultiSelectField } from './multi-select-field'
 export { PagedListScreen } from './paged-list-screen'
 export { ProgressBar } from './progress-bar'
 export { QueryListScreen } from './query-list-screen'
-export { RecordActions, type RecordAction } from './record-actions'
+export {
+  RecordActions,
+  type RecordAction,
+  type RecordActionSheetProps,
+} from './record-actions'
 export { RecordCard } from './record-card'
 export { RecordDetailSheet } from './record-detail-sheet'
 export { type RecordField } from './record-field'

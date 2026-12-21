@@ -55,40 +55,53 @@ export const userSecurityRepository = {
     await clients.security.post('/user/account-enable', { uid })
   },
 
+  /**
+   * `*-ban` нь `actionMfaToken`-гүй бол татгалзана. HTTP 200 дотор ч алдааны
+   * `code` ирдэг тул хариуг `unwrap`-аар шалгана.
+   */
   async withdrawBan(
     uid: string,
     isWithdrawBan: boolean,
     reason: string,
+    actionMfaToken: string,
   ): Promise<void> {
-    await clients.compliance.post('/user/withdraw-ban', {
+    const response = await clients.compliance.post('/user/withdraw-ban', {
       uid,
       isWithdrawBan,
       reason,
+      actionMfaToken,
     })
+    unwrap(response.data)
   },
 
   async tradeBan(
     uid: string,
     isTradeBan: boolean,
     reason: string,
+    actionMfaToken: string,
   ): Promise<void> {
-    await clients.compliance.post('/user/trade-ban', {
+    const response = await clients.compliance.post('/user/trade-ban', {
       uid,
       isTradeBan,
       reason,
+      actionMfaToken,
     })
+    unwrap(response.data)
   },
 
   async futuresBan(
     uid: string,
     isFuturesBan: boolean,
     reason: string,
+    actionMfaToken: string,
   ): Promise<void> {
-    await clients.compliance.post('/user/futures-ban', {
+    const response = await clients.compliance.post('/user/futures-ban', {
       uid,
       isFuturesBan,
       reason,
+      actionMfaToken,
     })
+    unwrap(response.data)
   },
 
   /** `get{Withdraw,Trade,Futures}BanLog` — сүүлд хориг тавьсан админы бичлэг. */

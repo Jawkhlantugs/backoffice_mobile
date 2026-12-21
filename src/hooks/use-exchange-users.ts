@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query'
 import { exchangeUserRepository } from '@/data/exchange-user/exchange-user-repository'
 import { userBankAccountRepository } from '@/data/exchange-user/user-bank-account-repository'
 
+import { userDetailKey } from './sync-ban-state'
+
 const PAGE_SIZE = 20
 
 export function useExchangeUsers(search: string) {
@@ -18,7 +20,7 @@ export function useExchangeUsers(search: string) {
 
 export function useExchangeUser(id: string) {
   return useQuery({
-    queryKey: ['exchange-users', 'detail', id],
+    queryKey: userDetailKey(id),
     queryFn: () => exchangeUserRepository.byId(id),
     enabled: id.length > 0,
   })

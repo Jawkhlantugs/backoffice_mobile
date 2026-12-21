@@ -5,7 +5,6 @@ import {
   AppCard,
   AppIcon,
   AppText,
-  ConfirmSheet,
   SectionHeader,
   ToggleRow,
   type AppIconName,
@@ -22,6 +21,7 @@ import { useSetBan } from '@/hooks/use-user-security'
 import { messages } from '@/lib/messages'
 import { iconSize } from '@/theme/tokens'
 
+import { UserBanConfirmSheet, type BanChange } from './user-ban-confirm-sheet'
 import { UserBanReason } from './user-ban-reason'
 
 const text = messages.users.ban
@@ -34,7 +34,7 @@ const ICON: Record<BanKind, AppIconName> = {
 
 /**
  * Вэбийн "Withdraw / Trade / Futures Status" товчнууд. Switch асаалттай =
- * идэвхтэй; солих бүрд шалтгаан заавал (§1.5).
+ * идэвхтэй; солих бүрд шалтгаан ба 2FA код заавал (§1.5).
  */
 export function UserBanCard({
   user,
@@ -44,14 +44,11 @@ export function UserBanCard({
   security: UserSecurity | undefined
 }) {
   const setBan = useSetBan(user.id)
-  const [pending, setPending] = useState<BanKind | null>(null)
+  const [pending, setPending] = useState<BanChange | null>(null)
 
   const state = banState(user, security)
   const kinds = visibleBanKinds(user)
   const frozen = kinds.filter((kind) => state[kind])
-
-  const willFreeze = pending ? !state[pending] : false
-  const label = pending ? text[pending] : ''
 
   return (
     <View className="gap-2">
@@ -74,34 +71,24 @@ export function UserBanCard({
               title={text[kind]}
               hint={state[kind] ? text.frozen : text.active}
               value={!state[kind]}
-              onChange={() => setPending(kind)}
+              onChange={() => setPending({ kind, freeze: !state[kind] })}
             />
             {state[kind] ? <UserBanReason user={user} kind={kind} /> : null}
           </View>
         ))}
       </AppCard>
 
-      <ConfirmSheet
-        visible={pending !== null}
-        title={`${label}: ${willFreeze ? text.freezeTitle : text.openTitle}`}
-        description={
-          pending === 'withdraw' && !willFreeze
-            ? `${user.email}\n\n${text.withdrawOpenWarning}`
-            : user.email
-        }
-        reason={{
-          label: text.reason,
-          required: true,
-          placeholder: text.reasonPlaceholder,
-        }}
-        destructive={willFreeze}
+      <UserBanConfirmSheet
+        change={pending}
+        email={user.email}
         onCancel={() => setPending(null)}
-        onConfirm={async (reason) => {
+        onConfirm={async ({ reason, code }) => {
           if (!pending) return
           await setBan.mutateAsync({
-            kind: pending,
-            isBan: willFreeze,
-            reason: reason ?? '',
+            kind: pending.kind,
+            isBan: pending.freeze,
+            reason,
+            code,
           })
           toast.success(messages.common.done)
           setPending(null)

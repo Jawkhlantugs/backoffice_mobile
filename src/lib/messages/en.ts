@@ -758,11 +758,26 @@ export const en: Messages = {
     retryTitle: 'Retry this transaction?',
     retryDescription: 'The transaction will be resubmitted to the server.',
     solve: 'Solve',
-    solveTitle: 'Mark this transaction as solved?',
-    solveMessagePlaceholder: 'Note',
+    markSolved: {
+      title: 'Mark as Solved',
+      description: 'Are you sure you want to mark this transaction as solved?',
+      reason: 'Reason',
+      reasonPlaceholder: 'Enter reason for solving',
+      confirm: 'Confirm Solve',
+    },
     refund: 'Refund',
     refundTitle: 'Refund manually?',
-    refundIbanPlaceholder: 'IBAN',
+    manualRefund: {
+      title: 'Manual Refund',
+      description:
+        'Initiate a manual refund for this transaction. Please provide the correct IBAN.',
+      iban: 'IBAN',
+      ibanPlaceholder: 'MN00XXXX0000000000',
+      accountName: 'Account Name',
+      checking: 'Loading...',
+      notFound: 'Not found',
+      confirm: 'Confirm Refund',
+    },
     approveCrypto: 'Approve',
     approveCryptoTitle: 'Approve this crypto withdrawal?',
     cryptoWithdrawAgeReason:
@@ -1009,6 +1024,11 @@ export const en: Messages = {
     sameEmail: 'Same as the current email',
     accountEnable: 'Account enable',
     accountEnableTitle: 'Enable this account?',
+    mfa: {
+      title: '2FA verification',
+      code: '2FA code',
+      placeholder: '6-digit code',
+    },
     ban: {
       title: 'Restrictions',
       withdraw: 'Withdraw',
@@ -1019,8 +1039,18 @@ export const en: Messages = {
       freezeTitle: 'freeze?',
       openTitle: 'enable?',
       frozenBanner: 'Frozen',
-      withdrawOpenWarning:
-        'Enabling withdraw lifts the 10-year ban and every ban from Whitelist, Email and MFA.',
+      liftWarning: {
+        title: 'Warning',
+        intro: 'Enabling withdraw lifts all of these bans:',
+        tenYear: 'The 10-year withdraw ban',
+        allBans: 'Every withdraw ban (from Whitelist, Email and MFA)',
+        question: 'Are you sure you want to continue?',
+      },
+      mfaDescription: {
+        withdraw: 'Enter your authenticator code to change withdraw status',
+        trade: 'Enter your authenticator code to change trade status',
+        futures: 'Enter your authenticator code to change futures status',
+      },
       reason: 'Reason',
       reasonPlaceholder: 'Enter the reason',
       reasonLabel: 'Reason',

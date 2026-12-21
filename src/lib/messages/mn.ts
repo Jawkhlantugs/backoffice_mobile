@@ -763,11 +763,25 @@ export const mn = {
     retryTitle: 'Дахин оролдох уу?',
     retryDescription: 'Гүйлгээг сервер рүү дахин илгээнэ.',
     solve: 'Шийдэх',
-    solveTitle: 'Гүйлгээг шийдсэн гэж тэмдэглэх үү?',
-    solveMessagePlaceholder: 'Тайлбар',
+    markSolved: {
+      title: 'Шийдсэн гэж тэмдэглэх',
+      description: 'Энэ гүйлгээг шийдсэн гэж тэмдэглэхдээ итгэлтэй байна уу?',
+      reason: 'Шалтгаан',
+      reasonPlaceholder: 'Шийдсэн шалтгаанаа оруулна уу',
+      confirm: 'Шийдсэнийг батлах',
+    },
     refund: 'Буцаах',
     refundTitle: 'Гараар буцаах уу?',
-    refundIbanPlaceholder: 'IBAN',
+    manualRefund: {
+      title: 'Гараар буцаах',
+      description: 'Энэ гүйлгээг гараар буцаана. Зөв IBAN оруулна уу.',
+      iban: 'IBAN',
+      ibanPlaceholder: 'MN00XXXX0000000000',
+      accountName: 'Данс эзэмшигчийн нэр',
+      checking: 'Шалгаж байна...',
+      notFound: 'Данс олдсонгүй',
+      confirm: 'Буцаалт батлах',
+    },
     approveCrypto: 'Зөвшөөрөх',
     approveCryptoTitle: 'Crypto withdraw зөвшөөрөх үү?',
     cryptoWithdrawAgeReason:
@@ -1007,6 +1021,11 @@ export const mn = {
     sameEmail: 'Одоогийн имэйлтэй ижил байна',
     accountEnable: 'Бүртгэл идэвхжүүлэх',
     accountEnableTitle: 'Бүртгэлийг идэвхжүүлэх үү?',
+    mfa: {
+      title: '2FA баталгаажуулалт',
+      code: '2FA код',
+      placeholder: '6 оронтой код',
+    },
     ban: {
       title: 'Хязгаарлалт',
       withdraw: 'Withdraw',
@@ -1017,8 +1036,20 @@ export const mn = {
       freezeTitle: 'түр хаах уу?',
       openTitle: 'нээх үү?',
       frozenBanner: 'Хаалттай үйлдэл',
-      withdrawOpenWarning:
-        'Withdraw нээвэл 10 жилийн хориг болон Whitelist, Email, MFA-аас үүссэн бүх хориг арилна.',
+      liftWarning: {
+        title: 'Анхааруулга',
+        intro: 'Withdraw-г идэвхжүүлснээр дараах ban-ууд бүгд арилна:',
+        tenYear: 'Withdraw 10 жилийн ban',
+        allBans:
+          'Withdraw ban доторх бүх ban (Whitelist, Email, MFA-аас үүссэн)',
+        question: 'Та үргэлжлүүлэхдээ итгэлтэй байна уу?',
+      },
+      mfaDescription: {
+        withdraw:
+          'Withdraw төлөв өөрчлөхийг Authenticator кодоор баталгаажуулна',
+        trade: 'Арилжааны төлөв өөрчлөхийг Authenticator кодоор баталгаажуулна',
+        futures: 'Futures төлөв өөрчлөхийг Authenticator кодоор баталгаажуулна',
+      },
       reason: 'Шалтгаан',
       reasonPlaceholder: 'Шалтгаанаа бичнэ үү',
       reasonLabel: 'Шалтгаан',

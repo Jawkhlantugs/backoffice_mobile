@@ -34,6 +34,48 @@ export function banState(
   }
 }
 
+export function withUserBan(
+  user: ExchangeUser,
+  kind: BanKind,
+  isBan: boolean,
+): ExchangeUser {
+  switch (kind) {
+    case 'withdraw':
+      return { ...user, canWithdraw: !isBan }
+    case 'trade':
+      return { ...user, canTrade: !isBan }
+    case 'futures':
+      return { ...user, futuresTrade: !isBan }
+  }
+}
+
+export function withSecurityBan(
+  security: UserSecurity,
+  kind: BanKind,
+  isBan: boolean,
+): UserSecurity {
+  switch (kind) {
+    case 'withdraw':
+      return { ...security, canWithdraw: !isBan, isWithdrawBan: isBan }
+    case 'trade':
+      return { ...security, canTrade: !isBan, isTradeBan: isBan }
+    case 'futures':
+      return { ...security, futuresTrade: !isBan, isFuturesBan: isBan }
+  }
+}
+
+type BanSource = [user: ExchangeUser, security: UserSecurity | undefined]
+
+export function sameBanState(a: BanSource, b: BanSource): boolean {
+  const left = banState(...a)
+  const right = banState(...b)
+  return (
+    left.withdraw === right.withdraw &&
+    left.trade === right.trade &&
+    left.futures === right.futures
+  )
+}
+
 /** Futures данс нээгээгүй хэрэглэгчид futures хоригийг харуулахгүй (вэбтэй ижил). */
 export function visibleBanKinds(user: ExchangeUser): BanKind[] {
   return user.futuresTrade === undefined
@@ -60,7 +102,10 @@ export function hasAnyBan(
 }
 
 /** Вэб шалтгааны өмнө `ADMIN:<имэйл>: ` залгадаг — аудитын бүртгэлд хэн хийснийг үлдээнэ. */
+export function banReasonPrefix(adminEmail: string | undefined) {
+  return `ADMIN:${adminEmail?.trim().toLowerCase() || 'unknown'}:`
+}
+
 export function banReason(adminEmail: string | undefined, reason: string) {
-  const admin = adminEmail?.trim().toLowerCase() || 'unknown'
-  return `ADMIN:${admin}: ${reason.trim()}`
+  return `${banReasonPrefix(adminEmail)} ${reason.trim()}`
 }

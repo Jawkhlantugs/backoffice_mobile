@@ -1,5 +1,6 @@
 import { clients } from '@/core/network/clients'
 import {
+  unwrap,
   unwrapObject,
   type ListPage,
   type PageParams,
@@ -65,12 +66,36 @@ export const bankExchangeBankTxnRepository = {
     )
   },
 
-  /** Мөнгө хөдөлгөнө — дуудагч тал ConfirmSheet-ээр хамгаална (§1.5). */
+  /**
+   * Мөнгө хөдөлгөнө — дуудагч тал баталгаажуулах хавтангаар хамгаална (§1.5).
+   * HTTP 200 дотор алдааны `code` ирж болох тул хариуг `unwrap`-аар шалгана.
+   */
   async solve(txnId: string, message: string): Promise<void> {
-    await clients.finance.post(`/bank-transaction/${txnId}/solve`, { message })
+    const response = await clients.finance.post(
+      `/bank-transaction/${txnId}/solve`,
+      { message },
+    )
+    unwrap(response.data)
   },
 
   async refund(txnId: string, iban: string): Promise<void> {
-    await clients.finance.post(`/bank-transaction/${txnId}/refund`, { iban })
+    const response = await clients.finance.post(
+      `/bank-transaction/${txnId}/refund`,
+      { iban },
+    )
+    unwrap(response.data)
+  },
+
+  /** `getBankAccountName` — IBAN эзэмшигчийн нэр; олдоогүй бол `null`. */
+  async accountName(iban: string): Promise<string | null> {
+    const response = await clients.finance.get(
+      '/bank-transaction/account-name',
+      { params: { iban } },
+    )
+    const { name } = unwrapObject<{ name?: string }>(
+      response.data,
+      'account-name',
+    )
+    return name?.trim() || null
   },
 }

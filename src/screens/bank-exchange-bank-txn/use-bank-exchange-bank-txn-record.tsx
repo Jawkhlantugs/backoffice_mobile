@@ -7,6 +7,9 @@ import {
 import { formatDate } from '@/lib/date'
 import { messages } from '@/lib/messages'
 
+import { ManualRefundSheet } from './manual-refund-sheet'
+import { SolveTxnSheet } from './solve-txn-sheet'
+
 const f = messages.finance.fields
 
 /**
@@ -48,6 +51,8 @@ export function useBankExchangeBankTxnRecord(): (
 
   return (txn) => {
     const label = txn.relatedAccountNumber || txn.id
+    // Вэб шиг: зөвхөн гараар шийдэх төлөвтэй гүйлгээнд үйлдэл гарна.
+    const manual = txn.processStatus === 'MANUAL_REFUND'
     return {
       title: txn.id,
       subtitle: formatDate(txn.txnTime ?? txn.createdAt),
@@ -85,33 +90,22 @@ export function useBankExchangeBankTxnRecord(): (
       columns: COLUMNS,
       actions: [
         {
-          key: 'solve',
-          label: messages.finance.solve,
-          icon: 'check',
-          confirm: {
-            title: messages.finance.solveTitle,
-            description: label,
-            reason: {
-              label: messages.finance.solveMessagePlaceholder,
-              required: true,
-            },
-          },
-          run: (message = '') => solve.mutateAsync({ txnId: txn.id, message }),
-        },
-        {
           key: 'refund',
           label: messages.finance.refund,
           icon: 'refund',
-          destructive: true,
-          confirm: {
-            title: messages.finance.refundTitle,
-            description: label,
-            reason: {
-              label: messages.finance.refundIbanPlaceholder,
-              required: true,
-            },
-          },
+          hidden: !manual,
+          renderSheet: (props) => (
+            <ManualRefundSheet {...props} account={label} />
+          ),
           run: (iban = '') => refund.mutateAsync({ txnId: txn.id, iban }),
+        },
+        {
+          key: 'solve',
+          label: messages.finance.solve,
+          icon: 'check',
+          hidden: !manual,
+          renderSheet: (props) => <SolveTxnSheet {...props} account={label} />,
+          run: (message = '') => solve.mutateAsync({ txnId: txn.id, message }),
         },
       ],
     }

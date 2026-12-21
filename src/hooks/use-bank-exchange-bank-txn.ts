@@ -1,10 +1,12 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import type { ExchangeBankTxnAmountType } from '@/data/bank-exchange-bank-txn/bank-exchange-bank-txn-model'
 import { bankExchangeBankTxnRepository } from '@/data/bank-exchange-bank-txn/bank-exchange-bank-txn-repository'
+import { isIbanSearchable } from '@/data/bank-exchange-bank-txn/refund-iban'
 import type { AmountCondition } from '@/data/shared/amount-filter'
 import { recentRange, type RangePeriod } from '@/lib/date-range'
 
+import { useDebouncedValue } from './use-debounced-value'
 import { useLinkedRecord } from './use-linked-record'
 import { usePagedList } from './use-paged-list'
 
@@ -68,6 +70,23 @@ export function useRefundBankExchangeBankTxn() {
       })
     },
   })
+}
+
+/** Вэбийн 500ms debounce-той данс шалгалт. `name` нь яг одоогийн IBAN-ых. */
+export function useBankAccountName(iban: string) {
+  const value = useDebouncedValue(iban, 500)
+  const searchable = isIbanSearchable(iban)
+  // Засаж байх үед өмнөх IBAN-ы нэр үлдвэл буруу данс руу буцаана.
+  const settled = value === iban
+  const query = useQuery({
+    queryKey: ['bank-account-name', value],
+    queryFn: () => bankExchangeBankTxnRepository.accountName(value),
+    enabled: searchable && settled,
+  })
+
+  const checking = searchable && (!settled || query.isFetching)
+  const name = searchable && !checking ? (query.data ?? undefined) : undefined
+  return { name, checking, notFound: searchable && !checking && !name }
 }
 
 export function useLinkedBankExchangeBankTxn() {

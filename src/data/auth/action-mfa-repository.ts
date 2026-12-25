@@ -4,7 +4,8 @@ import { unwrap } from '@/core/network/envelope'
 import { cognitoAuth } from '@/services/auth/cognito-auth-service'
 
 /** Вэбийн `auth.types.ts`-ийн `ActionMfaScope` — зөвхөн mobile ашигладаг нь. */
-export type ActionMfaScope = 'withdraw-ban' | 'trade-ban' | 'futures-ban'
+export type ActionMfaScope =
+  'withdraw-ban' | 'trade-ban' | 'futures-ban' | 'push-notification-approve'
 
 /**
  * Step-up MFA. Body-д **accessToken** (Bearer дээрх idToken биш) — вэбийн

@@ -1,4 +1,8 @@
-import { isOfficePrivileged, isSuperAdmin } from '../privileges'
+import {
+  canApprovePushNotification,
+  isOfficePrivileged,
+  isSuperAdmin,
+} from '../privileges'
 
 const base = { id: '1', email: 'a@x.mn', menu: { teams: [] } as never }
 
@@ -21,5 +25,17 @@ describe('isSuperAdmin', () => {
     expect(isSuperAdmin({ ...base, adminGroupName: 'Super Admin' })).toBe(true)
     expect(isSuperAdmin({ ...base, adminGroupName: 'Directors' })).toBe(false)
     expect(isSuperAdmin(undefined)).toBe(false)
+  })
+})
+
+describe('canApprovePushNotification', () => {
+  it('зөвхөн жагсаалтад байгаа имэйл — том жижиг үсэг хамаагүй', () => {
+    expect(
+      canApprovePushNotification({ ...base, email: 'Haliun@x-meta.com' }),
+    ).toBe(true)
+    expect(canApprovePushNotification({ ...base, adminGroupId: '4' })).toBe(
+      false,
+    )
+    expect(canApprovePushNotification(null)).toBe(false)
   })
 })

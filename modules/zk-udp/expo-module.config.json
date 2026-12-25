@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["ZkUdpModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.zkudp.ZkUdpModule"]
+  }
+}

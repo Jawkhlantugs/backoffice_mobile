@@ -3,12 +3,15 @@ import { unwrap, unwrapList, type ListPage } from '@/core/network/envelope'
 
 import {
   toPushNotification,
+  toPushNotificationDetail,
+  type PushNotificationDetailDto,
   type PushNotificationDto,
 } from './push-notification-dto'
 import type {
   NewPushNotification,
   PushNotification,
-  PushNotificationStatus,
+  PushNotificationDecision,
+  PushNotificationDetail,
 } from './push-notification-model'
 
 /** Endpoint: `push-notification.service.ts` — `{marketing}/push-notification*`. */
@@ -20,6 +23,15 @@ export const pushNotificationRepository = {
       'push-notifications',
     )
     return { ...page, items: page.items.map(toPushNotification) }
+  },
+
+  async byId(pid: string): Promise<PushNotificationDetail> {
+    const response = await clients.marketing.get(
+      `/push-notification/${encodeURIComponent(pid)}`,
+    )
+    return toPushNotificationDetail(
+      unwrap<PushNotificationDetailDto>(response.data),
+    )
   },
 
   async create(input: NewPushNotification): Promise<PushNotification> {
@@ -34,16 +46,15 @@ export const pushNotificationRepository = {
     return toPushNotification(unwrap<PushNotificationDto>(response.data))
   },
 
-  /** `PROCESSING` = зөвшөөрөх, `REJECTED` = татгалзах. */
+  /** ⚠️ `PROCESSING` нь `actionMfaToken`-гүй бол backend татгалзана. */
   async updateStatus(
     pid: string,
-    status: Extract<PushNotificationStatus, 'PROCESSING' | 'REJECTED'>,
+    status: PushNotificationDecision,
+    actionMfaToken?: string,
   ): Promise<PushNotification> {
     const response = await clients.marketing.put(
-      `/push-notification/${pid}/status`,
-      {
-        status,
-      },
+      `/push-notification/${encodeURIComponent(pid)}/status`,
+      { status, actionMfaToken },
     )
     return toPushNotification(unwrap<PushNotificationDto>(response.data))
   },

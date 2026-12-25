@@ -1,17 +1,12 @@
 import { View } from 'react-native'
 
-import { AppCard, AppIcon, AppText, StatusPill } from '@/components'
+import { AppCard, AppIcon, AppText } from '@/components'
 import type { PushNotification } from '@/data/push-notification/push-notification-model'
 import { formatDate } from '@/lib/date'
 import { messages } from '@/lib/messages'
 import { iconSize } from '@/theme/tokens'
 
-const TONES = {
-  PENDING: 'warning',
-  PROCESSING: 'info',
-  DONE: 'success',
-  REJECTED: 'danger',
-} as const
+import { PushNotificationStatusPill } from './push-notification-status-pill'
 
 export function PushNotificationCard({
   item,
@@ -32,10 +27,7 @@ export function PushNotificationCard({
             {item.message}
           </AppText>
         </View>
-        <StatusPill
-          label={messages.pushNotifications.statuses[item.status]}
-          tone={TONES[item.status]}
-        />
+        <PushNotificationStatusPill status={item.status} />
       </View>
 
       <View className="flex-row items-center justify-between">

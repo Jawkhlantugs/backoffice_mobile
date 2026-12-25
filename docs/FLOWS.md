@@ -275,6 +275,7 @@ scheme байгаа тул route бүрийг navigator түвшинд хаан�
 | Юу | Дүрэм | Вэбийн эх |
 | --- | --- | --- |
 | Чөлөө батлах, "Батлах" таб, нүүрний батлах хэсэг | `isOfficePrivileged` | leave `canViewAll` |
+| Цаг харах (бүх ажилтны ирц) | `isOfficePrivileged` | вэбд байхгүй — чөлөөтэй ижил |
 | Task "Бүгд", weekly report хэлтсээр | `isOfficePrivileged` | `isTaskAdmin`, `isPrivilegedWeeklyReportViewer` |
 | Админы нууц үг сэргээх, хандалт хаах | `isSuperAdmin` | `admin-users` toolbar |
 | Transfer-ийн MNT сонголт | `mnt-transfer` цэс | SubAccount Transfer-т `showTransferType` байхгүй |
@@ -318,6 +319,43 @@ scheme байгаа тул route бүрийг navigator түвшинд хаан�
   `canViewAll`). Бусад ажилтан зөвхөн өөрийн хүсэлтийг харна.
 - Татгалзах үед `ConfirmSheet`-ийн шалтгаан **заавал**, зөвшөөрөхөд заавал биш.
 - Шийдвэрлэгдсэн хүсэлтэд товч харагдахгүй — API дахин шийдвэрлэхгүй.
+
+### Цаг харах — оффисын ирцийн төхөөрөмж (2026-12-25)
+
+Backend **оролцохгүй**: утас ZKTeco төхөөрөмж рүү локал сүлжээгээр (UDP 4370)
+шууд холбогдоно. Тиймээс зөвхөн оффисын WiFi дээр ажиллана.
+
+| Алхам | Файл | Юу болно |
+| --- | --- | --- |
+| 1 | `screens/leave/leave-list-screen.tsx` | "Ажил" табын "Цаг харах" мөр → `/leave/attendance` |
+| 2 | `screens/attendance/attendance-screen.tsx` | IP оруулах, өдөр сонгох, жагсаалт |
+| 3 | `hooks/use-attendance.ts` | эрх (`isOfficePrivileged`), query (5 минут, санах ойд) |
+| 4 | `data/attendance/` | демо бол зохиомол өгөгдөл; `attendanceOn` — өдрийн ирсэн/явсан |
+| 5 | `services/attendance/zk-client.ts` | протокол: CONNECT (→ AUTH түлхүүр 0) → тоо → хэрэглэгч → бүртгэл → EXIT |
+| 6 | `modules/zk-udp/` | native UDP socket (Swift / Kotlin), протокол мэдэхгүй |
+
+- 🔴 **Зөвхөн унших команд.** Төхөөрөмжийг түгжих (`disable_device`), цаг
+  тохируулах, устгах команд нэмэхгүй.
+- Төхөөрөмж огноогоор шүүдэггүй — бүх бүртгэлийг татаад өдрийг апп шүүнэ.
+  ~9KB/сек өгдөг (11,000 бүртгэл ≈ 40 сек) тул явц харуулж, дэлгэцийг
+  сэрүүн байлгана (`expo-keep-awake`).
+- 🔴 **Нэг холболтод бүртгэлийг зөвхөн нэг удаа, эхнээс нь дарааллаар уншина.**
+  iFace702-S алгасаж эсвэл дахин уншихад зөв урттай, буруу байт буцаадаг
+  (2026-12-25-нд хэмжсэн). Пакет алдагдвал шинэ CONNECT-ээр эхнээс нь; "сүүлийн
+  хэсгийг л татах" хурдасгал бүү нэм.
+- IP нь зөвхөн дотоод сүлжээний хаяг (`isLanAddress`), `AsyncStorage`-д
+  `attendance-device-ip`. Цагийн бүртгэл дискэнд хадгалагдахгүй.
+- "Хэвтээ хүснэгт" → `attendance-landscape.tsx`: `app.py`-ийн матриц
+  (нэр × огноо, `data/attendance/attendance-matrix.ts`). Дэлгэцийг биш,
+  агуулгыг 90° эргүүлдэг — `app.json` босоо хэвээр.
+- Хоцролт/эрт/илүү нь **зөвхөн матрицад**. Ажлын цагийг "Ажлын цаг" хавтангаас
+  тохируулна (`work-schedule-sheet.tsx` → `core/config/work-schedule-store.ts`):
+  үндсэн цаг, өөр цаг, түүгээр ажилладаг хүмүүс. **Нэр, хүнийг кодод бичихгүй.**
+  Зөвхөн тухайн утсанд хадгалагдана; өөрчлөхөд өнгөрсөн өдрүүд ч шинээр бодогдоно.
+- Ганц бүртгэлтэй өдрийг "эрт явсан" гэж тооцохгүй (`app.py`-ээс ялгаатай).
+- Native модультай тул Expo Go, OTA update-ээр ирэхгүй — шинэ build шаардана.
+  Хуучин build дээр "Аппын шинэ хувилбарыг суулгаж…" гэж харагдана.
+- iOS `NSLocalNetworkUsageDescription` (`app.json`) — анх татахад зөвшөөрөл асууна.
 
 ### Support ticket (зөвхөн унших — Phase 1)
 
@@ -679,12 +717,20 @@ Amount — coin бүр өөр тул `COIN_AMOUNT_CURRENCY` (ETH, 18 орон).
 
 | Дэлгэц | Route | Endpoint |
 | --- | --- | --- |
-| Жагсаалт + батлах/татгалзах | `app/notifications/index.tsx` | `POST {marketing}/push-notification/list`, `PUT /{pid}/status` |
+| Жагсаалт | `app/notifications/index.tsx` | `POST {marketing}/push-notification/list` |
+| Дэлгэрэнгүй + батлах/татгалзах | `app/notifications/[pid].tsx` | `GET {marketing}/push-notification/{pid}`, `PUT /{pid}/status` |
 | Шинэ | `app/notifications/new.tsx` | `POST {marketing}/push-notification` |
 
 - Зөвхөн broadcast эсвэл гараар 1-20 имэйл (CSV оруулах боломжгүй) —
   `MOBILE_SCOPE_RESEARCH.md` §2.3-ийн зөвлөмж.
 - Цэсний зам: `/portal/mobile/push-notification` → `/notifications`.
+- Батлах/татгалзах товч зөвхөн `PENDING` үед, зөвхөн
+  `canApprovePushNotification` (`privileges.ts`) имэйлд. Жагсаалт нь вэбийн
+  `constants/marketing.ts`, backend-ийн `marketing-access.ts`-тэй ижил — гурвуулаа
+  хамт өөрчлөгдөнө.
+- Батлахад `MfaCodePopup` → `/auth/action-mfa/verify`
+  (`scope: push-notification-approve`) → body-д `actionMfaToken`. Батлагдмагц
+  бүх хүлээн авагчид илгээгдэнэ. Татгалзахад 2FA хэрэггүй.
 
 ### Expo push — төхөөрөмжийн token, дарахад route (2026-11-13)
 

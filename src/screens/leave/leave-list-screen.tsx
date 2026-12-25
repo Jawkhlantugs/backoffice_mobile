@@ -4,8 +4,10 @@ import { FlatList, View } from 'react-native'
 
 import {
   AppButton,
+  AppCard,
   AppHeader,
   FilterChips,
+  ListRow,
   Screen,
   SegmentedControl,
   StateView,
@@ -16,6 +18,7 @@ import type { LeaveStatus } from '@/data/leave-request/leave-request-model'
 import { useDrawerToggle } from '@/core/navigation/use-drawer-toggle'
 import { isOfficePrivileged } from '@/core/session/privileges'
 import { useSessionStore } from '@/core/session/session-store'
+import { useCanViewAttendance } from '@/hooks/use-attendance'
 import { useLeaveRequests } from '@/hooks/use-leave-requests'
 import { usePullRefresh } from '@/hooks/use-pull-refresh'
 import { messages } from '@/lib/messages'
@@ -41,6 +44,7 @@ export function LeaveListScreen() {
   const openDrawer = useDrawerToggle()
   const user = useSessionStore((store) => store.user)
   const canReview = isOfficePrivileged(user)
+  const canViewAttendance = useCanViewAttendance()
   const [scope, setScope] = useState<Scope>('review')
   const [status, setStatus] = useState<StatusFilter>('PENDING')
   const activeScope: Scope = canReview ? scope : 'mine'
@@ -77,6 +81,16 @@ export function LeaveListScreen() {
       />
 
       <View className="gap-3 pb-3">
+        {canViewAttendance ? (
+          <AppCard className="p-0">
+            <ListRow
+              icon="clock"
+              title={messages.attendance.title}
+              subtitle={messages.attendance.entryHint}
+              onPress={() => router.push('/leave/attendance')}
+            />
+          </AppCard>
+        ) : null}
         {canReview ? (
           <SegmentedControl<Scope>
             value={scope}

@@ -12,6 +12,7 @@
       "supportsTablet": false,
       "infoPlist": {
         "NSFaceIDUsageDescription": "Админ аппыг нээхэд Face ID ашиглана.",
+        "NSLocalNetworkUsageDescription": "Оффисын ирцийн төхөөрөмжөөс ажилтнуудын цагийг уншихад локал сүлжээ ашиглана.",
         "ITSAppUsesNonExemptEncryption": false
       },
       "appleTeamId": "D9GB2ATU89"

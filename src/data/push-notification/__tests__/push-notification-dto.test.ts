@@ -1,4 +1,7 @@
-import { toPushNotification } from '../push-notification-dto'
+import {
+  toPushNotification,
+  toPushNotificationDetail,
+} from '../push-notification-dto'
 
 describe('toPushNotification', () => {
   it('isBroadcast нь 1/0 эсвэл boolean байж болно', () => {
@@ -30,5 +33,25 @@ describe('toPushNotification', () => {
     expect(
       toPushNotification({ approvedUser: null }).approvedUser,
     ).toBeUndefined()
+  })
+})
+
+describe('toPushNotificationDetail', () => {
+  it('HTML-ийг цэвэрлэж, хүлээн авагчийн имэйлийг гаргана', () => {
+    const item = toPushNotificationDetail({
+      html: '<p>Сайн</p><p>уу</p>',
+      target: 'convert',
+      notifications: [{ email: 'a@x.mn' }, {}],
+    })
+    expect(item.content).toBe('Сайн\nуу')
+    expect(item.target).toBe('convert')
+    expect(item.recipients).toEqual(['a@x.mn'])
+  })
+
+  it('broadcast үед хүлээн авагч, шийдвэрийн огноо хоосон', () => {
+    const item = toPushNotificationDetail({ isBroadcast: 1, updateTime: 0 })
+    expect(item.recipients).toEqual([])
+    expect(item.updateTime).toBeUndefined()
+    expect(item.content).toBeUndefined()
   })
 })

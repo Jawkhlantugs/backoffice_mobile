@@ -211,7 +211,9 @@ Mutation амжилттай болоход холбогдох key-г `invalidate
 4. 🔴 **Хувийн мэдээллийг диск дээр хадгалахгүй.** Хэрэглэгчийн мэдээлэл,
    ticket, захиалга зөвхөн санах ойд. `AsyncStorage`-д зөвхөн хэл,
    биометрикийн туг, theme, жагсаалтын харагдац (карт/хүснэгт), Цэс табын
-   сонгосон цэсний `path` (`favorite-menu-store.ts`).
+   сонгосон цэсний `path` (`favorite-menu-store.ts`), ирцийн төхөөрөмжийн IP
+   (`attendance-device-store.ts`), ажлын цаг — төхөөрөмжийн ID-аар, нэргүй
+   (`work-schedule-store.ts`).
 5. Мөнгө хөдөлгөх, эрх өөрчлөх үйлдэл бүр: `ConfirmSheet` + шалтгаан +
    давхар даралтын хамгаалалт + `x-idempotency-key`.
 6. 401 → session цэвэрлэх. Гэхдээ `AUTH_URL_SKIP_LOGOUT`-д биш.

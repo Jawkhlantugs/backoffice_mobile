@@ -10,6 +10,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { useDevicePush } from '@/hooks/use-device-push'
 import { useMenuRefresh } from '@/hooks/use-menu-refresh'
 import { configureAmplify } from '@/core/config/amplify'
+import { useAttendanceDeviceStore } from '@/core/config/attendance-device-store'
+import { useWorkScheduleStore } from '@/core/config/work-schedule-store'
 import { assertEnvReady } from '@/core/config/env'
 import { queryClient } from '@/core/query/query-client'
 import { restoreSession } from '@/core/session/restore-session'
@@ -42,6 +44,10 @@ export default function RootLayout() {
   const restoreLanguage = useLanguageStore((store) => store.restore)
   const restoreListView = useListViewStore((store) => store.restore)
   const restoreFavoriteMenus = useFavoriteMenuStore((store) => store.restore)
+  const restoreWorkSchedule = useWorkScheduleStore((store) => store.restore)
+  const restoreAttendanceDevice = useAttendanceDeviceStore(
+    (store) => store.restore,
+  )
 
   useAppLock()
   useMenuRefresh()
@@ -56,6 +62,8 @@ export default function RootLayout() {
         restoreLanguage(),
         restoreListView(),
         restoreFavoriteMenus(),
+        restoreAttendanceDevice(),
+        restoreWorkSchedule(),
       ])
 
       try {
@@ -70,7 +78,14 @@ export default function RootLayout() {
     }
 
     void boot()
-  }, [restoreFavoriteMenus, restoreLanguage, restoreListView, restoreTheme])
+  }, [
+    restoreAttendanceDevice,
+    restoreFavoriteMenus,
+    restoreLanguage,
+    restoreListView,
+    restoreTheme,
+    restoreWorkSchedule,
+  ])
 
   async function retryRestore() {
     setRestoreError(await restoreSession())
